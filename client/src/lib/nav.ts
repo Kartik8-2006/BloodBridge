@@ -15,6 +15,7 @@ export interface RoleNav {
 const common: NavItem[] = [
   { to: '/app/notifications', label: 'Notifications', icon: Bell },
   { to: '/app/profile', label: 'Profile', icon: User },
+  { to: '/app/billing', label: 'Billing', icon: Crown },
   { to: '/app/settings', label: 'Settings', icon: Settings },
 ];
 

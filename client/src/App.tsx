@@ -111,6 +111,7 @@ export default function App() {
           <Route path="notifications" element={<Notifications />} />
           <Route path="profile" element={<Profile />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="billing" element={<Billing />} />
           <Route path="requests/:id" element={<RequestDetail />} />
           <Route element={<RoleRoute roles={['DONOR']} />}>
             <Route path="inbox" element={<DonorInbox />} />

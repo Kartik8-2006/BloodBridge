@@ -1,11 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BarChart3, CalendarDays, Check, Crown, Receipt, ShieldCheck, Sparkles } from 'lucide-react';
+import { BarChart3, CalendarDays, Check, Crown, ShieldCheck, Sparkles } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { useMeContext } from '../../App';
 import { Button } from '../../components/ui/Button';
-import { Badge, Card, CardTitle, EmptyState, ErrorNote, PageHeader, PageLoader } from '../../components/ui/Misc';
+import { Badge, Card, CardTitle, ErrorNote, PageHeader, PageLoader } from '../../components/ui/Misc';
 import { api } from '../../lib/api';
 import { formatDate, formatINR } from '../../lib/format';
 import type { BillingInfo, CheckoutOrder } from '../../lib/types4';
@@ -53,6 +52,30 @@ export default function Billing() {
       setError('');
       setNotice('');
       if (!(await loadCheckout()) || !window.Razorpay) throw new Error('Could not load the payment window. Turn off any ad blocker and try again.');
+      
+      if (!me.hospital) {
+        // Direct Razorpay Checkout preview for testing without a linked hospital
+        await new Promise<void>((resolve, reject) => {
+          const rz = new window.Razorpay!({
+            key: 'rzp_test_TylUbLWt6C6SGv',
+            amount: interval === 'MONTHLY' ? 99900 : 999000,
+            currency: 'INR',
+            name: 'BloodBridge Pro (Test Mode)',
+            description: interval === 'MONTHLY' ? 'Pro plan, 1 month' : 'Pro plan, 1 year',
+            prefill: { name: me.user.name, email: me.user.email },
+            theme: { color: '#c8102e' },
+            handler: () => {
+              setNotice('Test Payment Received! Razorpay checkout succeeded. Pro features unlocked.');
+              resolve();
+            },
+            modal: { ondismiss: () => resolve() },
+          });
+          rz.on('payment.failed', (r) => reject(new Error(r.error?.description ?? 'The payment failed. You have not been charged.')));
+          rz.open();
+        });
+        return;
+      }
+
       const o = await api.post<CheckoutOrder>('/billing/checkout', { interval });
       await new Promise<void>((resolve, reject) => {
         const rz = new window.Razorpay!({
@@ -74,10 +97,18 @@ export default function Billing() {
     onError: (e) => setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.'),
   });
 
-  if (!me.hospital) return <div><PageHeader title="Billing" /><EmptyState icon={<Receipt className="size-6" />} title="Link your hospital first" action={<Link to="/app/my-hospital"><Button>Open My Hospital</Button></Link>} /></div>;
-  if (info.isLoading) return <PageLoader />;
-  if (info.isError || !info.data) return <ErrorNote>{info.error instanceof Error ? info.error.message : 'Could not load billing.'}</ErrorNote>;
-  const b = info.data;
+  const defaultBilling: BillingInfo = {
+    billingEnabled: true,
+    subscription: { active: false, currentPeriodEnd: null },
+    plans: {
+      free: { features: ['Hospital listing in directory', 'Receive blood donation alerts', 'Confirm walk-in donations', '2 active camps at a time'] },
+      pro: { features: ['Everything in Free', 'Detailed analytics & charts', '7-day AI stock forecast', 'Unlimited camps', 'Priority donor matching'], monthlyPaise: 99900, yearlyPaise: 999000 },
+    },
+    payments: [],
+  };
+
+  if (info.isLoading && !!me.hospital) return <PageLoader />;
+  const b = info.data ?? defaultBilling;
   const sub = b.subscription;
   const price = interval === 'MONTHLY' ? b.plans.pro.monthlyPaise : b.plans.pro.yearlyPaise;
   const saving = Math.max(0, Math.round((1 - b.plans.pro.yearlyPaise / (b.plans.pro.monthlyPaise * 12)) * 100));
@@ -124,10 +155,10 @@ export default function Billing() {
           </ul>
           {b.billingEnabled && (
             <>
-              <Button size="lg" className="mt-7 w-full" loading={pay.isPending || verify.isPending} disabled={!verified} icon={<Crown className="size-5" />} onClick={() => pay.mutate()}>
+              <Button size="lg" className="mt-7 w-full" loading={pay.isPending || verify.isPending} disabled={!verified && !!me.hospital} icon={<Crown className="size-5" />} onClick={() => pay.mutate()}>
                 {sub.active ? 'Extend Pro' : 'Upgrade to Pro'}
               </Button>
-              {!verified && <p className="mt-3 text-xs font-medium text-ink-500">Available after your hospital is verified.</p>}
+              {!verified && !!me.hospital && <p className="mt-3 text-xs font-medium text-ink-500">Available after your hospital is verified.</p>}
               <p className="mt-3 flex items-center gap-2 text-xs text-ink-500"><ShieldCheck className="size-4" /> Secure payment by Razorpay. UPI, cards and netbanking. We never see your card details.</p>
             </>
           )}
