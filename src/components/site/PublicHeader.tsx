@@ -67,7 +67,7 @@ function SmartSearchBox({ onDone }: { onDone?: () => void }) {
   return (
     <div ref={rootRef} className="bb-smart-search relative">
       <form onSubmit={submit} role="search" className="flex w-[19rem] items-center rounded-full border border-ink-300 bg-white px-4 shadow-[0_6px_20px_rgb(24_28_34_/_0.08)]">
-        <input autoFocus aria-label={t('Search BloodBridge')} value={q} onFocus={() => setActive(true)} onChange={(e) => { setQ(e.target.value); setActive(true); }} placeholder={t('Search BloodBridge...')} className="h-11 min-w-0 flex-1 bg-transparent text-sm focus:outline-none" />
+        <input aria-label={t('Search BloodBridge')} value={q} onFocus={() => setActive(true)} onChange={(e) => { setQ(e.target.value); setActive(true); }} placeholder={t('Search BloodBridge...')} className="h-11 min-w-0 flex-1 bg-transparent text-sm focus:outline-none" />
         {q && <button type="button" onClick={() => { setQ(''); setActive(false); }} aria-label="Clear search" className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full text-ink-400 transition hover:bg-ink-100 hover:text-brand-700"><X className="size-4" /></button>}
       </form>
       <div className={clsx('absolute right-0 top-[calc(100%+0.65rem)] w-[19rem] overflow-hidden rounded-2xl border border-ink-200 bg-white p-2 shadow-xl', (!query || !active) && 'hidden')}>
@@ -105,7 +105,7 @@ export function PublicHeader() {
   }, [pathname]);
 
   return (
-    <header className="bg-white pt-[64px] shadow-[0_1px_0_0_theme(--color-ink-200)] xl:pt-[76px]">
+    <header className="bb-public-header bg-white pt-[64px] shadow-[0_1px_0_0_theme(--color-ink-200)] xl:pt-[76px]">
       <div className="fixed inset-x-0 top-0 z-40 bg-white shadow-[0_1px_0_0_theme(--color-ink-200)]">
       <div className="mx-auto flex h-[64px] max-w-[112rem] items-center justify-between gap-2 px-3 sm:gap-5 sm:px-8 xl:h-[76px] xl:px-12">
         <Link href="/" aria-label="BloodBridge home" className="shrink-0"><Logo className="origin-left scale-95 sm:scale-100" /></Link>

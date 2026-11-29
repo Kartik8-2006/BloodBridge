@@ -18,7 +18,7 @@ export function Field({
 }) {
   return (
     <label className={clsx('block', className)}>
-      <span className="mb-2 block text-[11px] font-bold uppercase tracking-[0.08em] text-ink-800">{label}</span>
+      <span className="mb-2 block text-sm font-semibold text-ink-800">{label}</span>
       {children}
       {error ? (
         <span className="mt-1.5 block text-xs font-medium text-brand-700">{error}</span>
@@ -30,7 +30,7 @@ export function Field({
 }
 
 const control =
-  'w-full rounded-2xl border border-ink-200 bg-ink-50 px-4 text-sm text-ink-900 placeholder:text-ink-400 transition focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100 disabled:opacity-60';
+  'w-full rounded-xl border border-ink-200 bg-white px-4 text-sm text-ink-900 placeholder:text-ink-400 transition focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand-100 disabled:opacity-60';
 
 export function Input({ icon, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { icon?: ReactNode }) {
   return (

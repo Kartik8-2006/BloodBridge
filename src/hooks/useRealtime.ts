@@ -30,6 +30,19 @@ export function useRealtime(enabled: boolean, onToast: (text: string) => void) {
 
   useEffect(() => {
     if (!enabled) return;
+    // Vercel runs the Next.js API without our long-lived custom Socket.IO server.
+    if (process.env.NEXT_PUBLIC_REALTIME_TRANSPORT === 'poll') {
+      const refresh = () => {
+        if (document.visibilityState !== 'visible') return;
+        for (const key of KEYS) void qc.invalidateQueries({ queryKey: [key] });
+      };
+      const timer = window.setInterval(refresh, 15_000);
+      window.addEventListener('focus', refresh);
+      return () => {
+        window.clearInterval(timer);
+        window.removeEventListener('focus', refresh);
+      };
+    }
     const socket = connectSocket(() => getToken());
     socket.on('notification', (p: { type?: string }) => {
       for (const k of KEYS) void qc.invalidateQueries({ queryKey: [k] });

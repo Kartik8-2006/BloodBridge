@@ -18,7 +18,7 @@ export const CONTACT = {
 export function SubscribeSection() {
   const { t } = useLanguage();
   return (
-    <section className="relative overflow-hidden bg-plasma-600 text-white">
+    <section className="bb-subscribe relative overflow-hidden">
       <div className="pointer-events-none absolute inset-x-0 top-0 rotate-180 text-white/90"><DropBorder className="text-white" /></div>
       <svg viewBox="0 0 200 260" className="pointer-events-none absolute -left-24 top-10 size-[28rem] text-white/10" fill="currentColor" aria-hidden>
         <path d="M100 8C70 56 20 96 20 160a80 80 0 0 0 160 0C180 96 130 56 100 8z" />
@@ -43,7 +43,7 @@ export function PublicFooter() {
   return (
     <>
       <SubscribeSection />
-      <footer className="bg-plasma-600 text-white">
+      <footer className="bb-footer text-white">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="grid gap-10 border-t border-white/25 py-12 md:grid-cols-[1.3fr_repeat(3,1fr)]">
             <div>

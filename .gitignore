@@ -6,3 +6,7 @@ dist
 next-env.d.ts
 src/generated
 server/src/generated
+.vercel
+*.tsbuildinfo
+.env.*
+!.env.example

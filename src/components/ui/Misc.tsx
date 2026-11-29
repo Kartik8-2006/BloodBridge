@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={clsx('rounded-[1.75rem] border border-ink-100 bg-white p-6 shadow-card sm:p-8', className)}>{children}</div>
+    <div className={clsx('rounded-2xl border border-ink-200/70 bg-white p-6 shadow-card sm:p-8', className)}>{children}</div>
   );
 }
 
@@ -89,14 +89,14 @@ export function PageHeader({ title, subtitle, right }: { title: string; subtitle
 export function Logo({ className, light }: { className?: string; light?: boolean }) {
   return (
     <span className={clsx('inline-flex items-center gap-2.5 leading-none', className)}>
-      <span className="grid size-10 place-items-center rounded-full bg-brand-700 text-white shadow-glow ring-4 ring-brand-100/70">
+      <span className="grid size-10 place-items-center rounded-xl bg-brand-700 text-white">
         <svg viewBox="0 0 32 32" className="size-7" aria-hidden>
           <path d="M16 3.5C12.5 8.7 7.7 12.8 7.7 19A8.3 8.3 0 0 0 16 27.3 8.3 8.3 0 0 0 24.3 19c0-6.2-4.8-10.3-8.3-15.5Z" fill="currentColor" />
-          <path d="M9.5 18h3.2l1.8-3.1 2.8 6.1 1.8-3h3.2" fill="none" stroke="#f1cd6b" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
+          <path d="M9.5 18h3.2l1.8-3.1 2.8 6.1 1.8-3h3.2" fill="none" stroke="#d23c54" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
         </svg>
       </span>
       <span className="flex flex-col gap-1">
-        <span className={clsx('text-[8px] font-extrabold uppercase tracking-[.26em]', light ? 'text-brand-100' : 'text-ink-500')}>Care network</span>
+        <span className={clsx('text-[10px] font-semibold uppercase tracking-[.16em]', light ? 'text-brand-100' : 'text-ink-500')}>Care network</span>
         <span className={clsx('text-[1.38rem] font-black tracking-[-.065em]', light ? 'text-white' : 'text-ink-800')}>Blood<span className={light ? 'text-plasma-300' : 'text-brand-700'}>Bridge</span></span>
       </span>
     </span>

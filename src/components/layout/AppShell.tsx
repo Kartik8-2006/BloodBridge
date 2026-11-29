@@ -167,7 +167,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   if (isLoading || !me) return <PageLoader />;
 
   return (
-    <div className="min-h-full bg-ink-50">
+    <div className="bb-app-shell min-h-full bg-ink-50">
       <Topbar me={me} onMenu={() => setOpen(true)} />
 
       <div className="flex">
