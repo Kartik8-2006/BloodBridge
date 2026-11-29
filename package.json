@@ -7,7 +7,7 @@
     "dev": "tsx watch server.ts",
     "dev:next": "next dev",
     "build": "prisma generate && next build",
-    "start": "NODE_ENV=production tsx server.ts",
+    "start": "cross-env NODE_ENV=production tsx server.ts",
     "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
@@ -15,12 +15,14 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@clerk/backend": "^2.0.0",
     "@clerk/nextjs": "^6.18.0",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@supabase/supabase-js": "2.118.0",
     "@tanstack/react-query": "^5.105.1",
     "clsx": "^2.1.1",
+    "cross-env": "^10.1.0",
     "dotenv": "18.0.9",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.66.0",
@@ -33,6 +35,7 @@
     "recharts": "^3.10.1",
     "socket.io": "^4.8.4",
     "socket.io-client": "^4.8.4",
+    "tsx": "4.23.15",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -44,7 +47,6 @@
     "@types/react-dom": "^19.1.0",
     "prisma": "7.10.1",
     "tailwindcss": "^4.1.4",
-    "tsx": "4.23.15",
     "typescript": "^5.8.3"
   }
 }

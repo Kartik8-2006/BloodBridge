@@ -1,24 +1,27 @@
-# Render Blueprint: creates the API service. Secrets are entered in the Render dashboard (sync: false).
+# Render Blueprint: one Node web service runs Next.js, the API, Socket.io and the background jobs.
+# Secrets (sync: false) are entered in the Render dashboard. NEXT_PUBLIC_* values are needed at build time.
 services:
   - type: web
-    name: bloodbridge-api
-    runtime: docker
-    rootDir: server
-    dockerfilePath: ./Dockerfile
+    name: bloodbridge
+    runtime: node
     plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
     healthCheckPath: /api/health
     envVars:
+      - { key: NODE_VERSION, value: 22 }
       - { key: NODE_ENV, value: production }
-      - { key: PORT, value: 4000 }
-      - { key: CLIENT_URL, sync: false }          # your Vercel URL, e.g. https://bloodbridge.vercel.app
-      - { key: DATABASE_URL, sync: false }        # Supabase pooled connection string
+      - { key: CLIENT_URL, sync: false }                        # https://<service>.onrender.com, no trailing slash
+      - { key: DATABASE_URL, sync: false }                      # Supabase pooled connection string
       - { key: CLERK_PUBLISHABLE_KEY, sync: false }
+      - { key: NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY, sync: false } # same value as CLERK_PUBLISHABLE_KEY
       - { key: CLERK_SECRET_KEY, sync: false }
       - { key: SUPABASE_URL, sync: false }
       - { key: SUPABASE_SERVICE_ROLE_KEY, sync: false }
       - { key: SUPABASE_STORAGE_BUCKET, value: hospital-documents }
       - { key: OSM_CONTACT_EMAIL, sync: false }
-      - { key: GEMINI_API_KEY, sync: false }      # optional
-      - { key: RAZORPAY_KEY_ID, sync: false }     # optional, billing is off without these three
+      - { key: ADMIN_EMAILS, sync: false }
+      - { key: GEMINI_API_KEY, sync: false }                    # optional
+      - { key: RAZORPAY_KEY_ID, sync: false }                   # optional, billing is off without these three
       - { key: RAZORPAY_KEY_SECRET, sync: false }
       - { key: RAZORPAY_WEBHOOK_SECRET, sync: false }
