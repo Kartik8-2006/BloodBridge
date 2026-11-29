@@ -35,12 +35,12 @@ function DarkCta({ title, body, children }: { title: string; body: string; child
 
 function RecentCard({ items }: { items: NotificationItem[] }) {
   return (
-    <Card className="p-6 sm:p-7">
+    <Card className="flex h-[430px] flex-col p-6 sm:p-7">
       <CardTitle action={<Link to="/app/notifications" className="text-sm font-bold text-brand-700 hover:text-brand-800">View all</Link>}>Recent activity</CardTitle>
       {items.length === 0 ? (
-        <p className="py-6 text-center text-sm text-ink-500">Nothing yet. Updates about your account will show up here.</p>
+        <p className="flex flex-1 items-center justify-center text-center text-sm text-ink-500">Nothing yet. Updates about your account will show up here.</p>
       ) : (
-        <ul className="divide-y divide-ink-100">
+        <ul className="min-h-0 flex-1 divide-y divide-ink-100 overflow-y-auto pr-2">
           {items.map((n) => (
             <li key={n.id} className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
               <span className={`mt-1.5 size-2.5 shrink-0 rounded-full ${n.readAt ? 'bg-ink-200' : 'bg-brand-600'}`} />
@@ -69,6 +69,7 @@ function NetworkChart({ network, subtitle }: { network: Network; subtitle: strin
         { key: 'listed', label: 'Listed, not yet joined', color: CHART.ink },
       ]}
       stacked
+      height={295}
       emptyText="No facilities mapped within 25 km yet. Search your area in Find Hospitals to import them."
     />
   );
@@ -145,7 +146,7 @@ function DonorDashboard({ data, me }: { data: Extract<DashboardData, { role: 'DO
         </div>
       )}
 
-      <div className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="mt-8 grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <NetworkChart network={network} subtitle="Count by distance from your saved location" />
         <RecentCard items={data.recent} />
       </div>
@@ -170,7 +171,7 @@ function RequesterDashboard({ data, me }: { data: Extract<DashboardData, { role:
           </div>
         </DarkCta>
       </div>
-      <div className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="mt-8 grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <NetworkChart network={network} subtitle="Count by distance from your saved location" />
         <RecentCard items={data.recent} />
       </div>
@@ -214,7 +215,7 @@ function HospitalDashboard({ data, me }: { data: Extract<DashboardData, { role: 
         </DarkCta>
       </div>
 
-      <div className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="mt-8 grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         {verified && data.donorsByGroup ? (
           <BarsCard
             title="Available donors near you"
@@ -283,7 +284,7 @@ function AdminDashboard({ me }: { me: Me }) {
         <StatCard icon={Award} label="Donations confirmed" value={number(o.requests.donations)} hint="Verified at hospital desks" />
       </div>
 
-      <div className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="mt-8 grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <BarsCard
           title="New sign-ups"
           subtitle="Last six months, by role"

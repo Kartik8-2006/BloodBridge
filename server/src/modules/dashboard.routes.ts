@@ -47,7 +47,7 @@ export function dashboardRouter(d: Deps) {
 
   r.get('/', async (req, res) => {
     const me = currentUser(req);
-    const recent = await d.db.notification.findMany({ where: { userId: me.id }, orderBy: { createdAt: 'desc' }, take: 5 });
+    const recent = await d.db.notification.findMany({ where: { userId: me.id }, orderBy: { createdAt: 'desc' }, take: 50 });
 
     if (me.role === 'DONOR') {
       const profile = await d.db.donorProfile.findUnique({ where: { userId: me.id } });

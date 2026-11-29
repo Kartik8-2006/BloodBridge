@@ -1,15 +1,19 @@
 import { UserButton, useClerk } from '@clerk/clerk-react';
 import { Bell, HelpCircle, Heart, LogOut, Menu, Search, X } from 'lucide-react';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { clsx } from 'clsx';
+import { useQuery } from '@tanstack/react-query';
 import { useMe } from '../../hooks/useMe';
 import { ChatWidget } from '../site/ChatWidget';
-import { useRealtime } from '../../hooks/useRealtime';
+import { useRealtime, type RealtimeNotice } from '../../hooks/useRealtime';
 import { bloodLabel } from '../../lib/blood';
 import { NAV } from '../../lib/nav';
 import type { Me } from '../../lib/types';
 import { Logo, PageLoader } from '../ui/Misc';
+import { api } from '../../lib/api';
+import { timeAgo } from '../../lib/format';
+import type { NotificationItem } from '../../lib/types';
 
 const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL as string | undefined;
 
@@ -93,6 +97,23 @@ function Sidebar({ me, onNavigate }: { me: Me; onNavigate?: () => void }) {
 function Topbar({ me, onMenu }: { me: Me; onMenu: () => void }) {
   const navigate = useNavigate();
   const [q, setQ] = useState('');
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const notificationMenu = useRef<HTMLDivElement>(null);
+  const recentNotifications = useQuery({
+    queryKey: ['notifications', 'topbar'],
+    queryFn: () => api.get<{ items: NotificationItem[]; unread: number }>('/notifications'),
+    enabled: notificationsOpen,
+    staleTime: 15_000,
+  });
+  const recent = (recentNotifications.data?.items ?? []).slice(0, 3);
+  useEffect(() => {
+    if (!notificationsOpen) return;
+    const dismissOutside = (event: MouseEvent) => { if (notificationMenu.current && !notificationMenu.current.contains(event.target as Node)) setNotificationsOpen(false); };
+    const dismissOnScroll = () => setNotificationsOpen(false);
+    document.addEventListener('mousedown', dismissOutside);
+    window.addEventListener('scroll', dismissOnScroll, true);
+    return () => { document.removeEventListener('mousedown', dismissOutside); window.removeEventListener('scroll', dismissOnScroll, true); };
+  }, [notificationsOpen]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -127,12 +148,25 @@ function Topbar({ me, onMenu }: { me: Me; onMenu: () => void }) {
         <Link to="/app/profile" className="hidden rounded-xl px-2 py-1 text-sm font-semibold text-ink-600 hover:text-brand-700 md:block">
           Profile
         </Link>
-        <Link to="/app/notifications" className="relative rounded-xl p-2 text-ink-700 hover:bg-white" aria-label="Notifications">
-          <Bell className="size-5" />
-          {me.unreadNotifications > 0 && (
-            <span className="absolute right-1.5 top-1.5 flex size-2.5 rounded-full bg-brand-600 ring-2 ring-ink-100" />
+        <div ref={notificationMenu} className="relative">
+          <button type="button" onClick={() => setNotificationsOpen((open) => !open)} aria-expanded={notificationsOpen} aria-label="Show recent notifications" className="relative cursor-pointer rounded-xl p-2 text-ink-700 hover:bg-white">
+            <Bell className="size-5" />
+            {me.unreadNotifications > 0 && <span className="absolute right-1.5 top-1.5 flex size-2.5 rounded-full bg-brand-600 ring-2 ring-ink-100" />}
+          </button>
+          {notificationsOpen && (
+            <section className="phone-pop absolute right-0 top-[calc(100%+0.7rem)] z-50 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-2xl" aria-label="Recent notifications">
+              <div className="flex items-center justify-between border-b border-ink-100 px-4 py-3"><p className="font-extrabold text-ink-900">Recent notifications</p><span className="text-xs font-bold text-brand-700">{me.unreadNotifications ? `${me.unreadNotifications} new` : 'All caught up'}</span></div>
+              {recentNotifications.isLoading && <p className="px-4 py-5 text-sm text-ink-500">Loading notifications…</p>}
+              {!recentNotifications.isLoading && recent.length === 0 && <p className="px-4 py-5 text-sm text-ink-500">No notifications yet.</p>}
+              {recent.map((notification) => (
+                <Link key={notification.id} to="/app/notifications" onClick={() => setNotificationsOpen(false)} className={clsx('block border-b border-ink-100 px-4 py-3 transition hover:bg-ink-50', !notification.readAt && 'bg-brand-50/40')}>
+                  <span className="block truncate text-sm font-bold text-ink-900">{notification.title}</span><span className="mt-0.5 block line-clamp-2 text-sm text-ink-600">{notification.body}</span><span className="mt-1 block text-xs font-semibold text-ink-400">{timeAgo(notification.createdAt)}</span>
+                </Link>
+              ))}
+              <Link to="/app/notifications" onClick={() => setNotificationsOpen(false)} className="block px-4 py-3 text-center text-sm font-extrabold text-brand-700 hover:bg-brand-50">View all notifications</Link>
+            </section>
           )}
-        </Link>
+        </div>
         <UserButton appearance={{ elements: { avatarBox: 'size-10' } }} />
       </div>
     </header>
@@ -143,12 +177,12 @@ export function AppShell() {
   const { data: me, isLoading } = useMe();
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
-  const [toast, setToast] = useState<string | null>(null);
-  const showToast = useCallback((t: string) => setToast(t), []);
+  const [toast, setToast] = useState<RealtimeNotice | null>(null);
+  const showToast = useCallback((notice: RealtimeNotice) => setToast(notice), []);
   useRealtime(!!me, showToast);
   useEffect(() => {
     if (!toast) return;
-    const id = setTimeout(() => setToast(null), 5000);
+    const id = setTimeout(() => setToast(null), 6000);
     return () => clearTimeout(id);
   }, [toast]);
 
@@ -185,9 +219,13 @@ export function AppShell() {
       </div>
       <ChatWidget />
       {toast && (
-        <div role="status" aria-live="polite" className="no-print fixed bottom-5 left-1/2 z-[60] -translate-x-1/2 rounded-2xl bg-ink-800 px-5 py-3 text-sm font-semibold text-white shadow-2xl">
-          {toast}
-        </div>
+        <aside role="status" aria-live="polite" className="no-print phone-pop fixed right-4 top-20 z-[60] w-[calc(100%-2rem)] max-w-sm overflow-hidden rounded-2xl border border-ink-200 bg-white shadow-2xl sm:right-6">
+          <Link to="/app/notifications" onClick={() => setToast(null)} className="flex items-start gap-3 px-4 py-4 transition hover:bg-brand-50">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700"><Bell className="size-5" /></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-extrabold text-ink-900">{toast.title}</span><span className="mt-1 block text-sm leading-snug text-ink-600">{toast.body}</span><span className="mt-2 block text-xs font-bold text-brand-700">Tap to view notification</span></span>
+          </Link>
+          <button type="button" onClick={() => setToast(null)} aria-label="Dismiss notification" className="absolute right-2 top-2 grid size-8 cursor-pointer place-items-center rounded-full text-ink-400 transition hover:bg-ink-100 hover:text-ink-800"><X className="size-4" /></button>
+        </aside>
       )}
     </div>
   );

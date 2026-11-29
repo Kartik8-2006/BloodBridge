@@ -64,7 +64,7 @@ function SmartSearchBox({ onDone }: { onDone?: () => void }) {
         <input autoFocus aria-label="Search BloodBridge" value={q} onFocus={() => setActive(true)} onChange={(e) => { setQ(e.target.value); setActive(true); }} placeholder="Search BloodBridge..." className="h-11 min-w-0 flex-1 bg-transparent text-sm focus:outline-none" />
         {q && <button type="button" onClick={() => { setQ(''); setActive(false); }} aria-label="Clear search" className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full text-ink-400 transition hover:bg-ink-100 hover:text-brand-700"><X className="size-4" /></button>}
       </form>
-      <div className={clsx('absolute right-0 top-[calc(100%+0.65rem)] w-[19rem] overflow-hidden rounded-2xl border border-ink-200 bg-white p-2 shadow-xl', (!query || !active) && 'hidden')}>
+      <div className={clsx('absolute right-0 top-[calc(100%+0.65rem)] w-[19rem] overflow-hidden rounded-2xl border border-ink-200 bg-white p-2 shadow-xl', query && active && 'phone-pop', (!query || !active) && 'hidden')}>
         <p className="px-3 pb-2 pt-1 text-[11px] font-extrabold uppercase tracking-wider text-ink-400">{query ? 'Suggestions' : 'Popular searches'}</p>
         {suggestions.length ? suggestions.map((item) => <button key={item.label} type="button" onClick={() => go(item.to)} className="block w-full cursor-pointer rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink-700 transition hover:bg-brand-50 hover:text-brand-700">{item.label}</button>) : <button type="button" onClick={() => go(`/hospitals?q=${encodeURIComponent(q)}`)} className="block w-full cursor-pointer rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-brand-700 hover:bg-brand-50">Search hospitals for “{q}”</button>}
       </div>
@@ -90,11 +90,19 @@ function Actions({ stacked }: { stacked?: boolean }) {
 export function PublicHeader() {
   const [drawer, setDrawer] = useState(false);
   const [openMobile, setOpenMobile] = useState<string | null>(null);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
     setDrawer(false);
+    setOpenDropdown(null);
   }, [pathname, hash]);
+
+  useEffect(() => {
+    const closeDropdown = () => setOpenDropdown(null);
+    window.addEventListener('scroll', closeDropdown, true);
+    return () => window.removeEventListener('scroll', closeDropdown, true);
+  }, []);
 
   return (
     <header className="bg-white pt-[64px] shadow-[0_1px_0_0_theme(--color-ink-200)] xl:pt-[76px]">
@@ -122,16 +130,16 @@ export function PublicHeader() {
       <nav aria-label="Main" className="hidden border-t border-ink-200 bg-white lg:block">
         <ul className="mx-auto flex h-[54px] max-w-[112rem] items-stretch justify-between px-8 xl:h-[60px] xl:px-12">
           {NAV.map((n) => (
-            <li key={n.label} className="group relative flex items-center">
+            <li key={n.label} onMouseEnter={() => n.items && setOpenDropdown(n.label)} onMouseLeave={() => setOpenDropdown(null)} className="relative flex items-center">
               {n.items ? (
                 <>
-                  <Link to={n.to!} aria-haspopup="true" className={clsx('flex items-center gap-1.5 rounded-xl px-4 py-2 text-[15px] font-semibold transition group-focus-within:bg-wine-900 group-focus-within:text-white group-hover:bg-wine-900 group-hover:text-white xl:text-base', pathname === n.to ? 'bg-brand-50 text-brand-700' : 'text-ink-600')}>
+                  <Link to={n.to!} onClick={() => setOpenDropdown(null)} onFocus={() => setOpenDropdown(n.label)} aria-haspopup="true" aria-expanded={openDropdown === n.label} className={clsx('flex items-center gap-1.5 rounded-xl px-4 py-2 text-[15px] font-semibold transition xl:text-base', openDropdown === n.label ? 'bg-wine-900 text-white' : pathname === n.to ? 'bg-brand-50 text-brand-700' : 'text-ink-600')}>
                     {n.label} <ChevronDown className="size-3.5" />
                   </Link>
-                  <div className="invisible absolute top-full z-50 w-60 [li:nth-last-child(-n+2)>&]:right-0 [li:nth-last-child(n+3)>&]:left-0 pt-1 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                  <div className={clsx('absolute top-full z-50 w-60 [li:nth-last-child(-n+2)>&]:right-0 [li:nth-last-child(n+3)>&]:left-0 pt-1 transition', openDropdown === n.label ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-1 opacity-0')}>
                     <ul className="overflow-hidden rounded-2xl border border-ink-100 bg-white py-2 shadow-2xl">
                       {n.items.map((i) => (
-                        <li key={i.label}><Link to={i.to} className="block px-5 py-3 text-[15px] text-ink-600 hover:bg-brand-50 hover:text-brand-700">{i.label}</Link></li>
+                        <li key={i.label}><Link to={i.to} onClick={() => setOpenDropdown(null)} className="block px-5 py-3 text-[15px] text-ink-600 hover:bg-brand-50 hover:text-brand-700">{i.label}</Link></li>
                       ))}
                     </ul>
                   </div>

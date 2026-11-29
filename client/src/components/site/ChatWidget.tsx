@@ -30,6 +30,7 @@ export function ChatWidget() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState('');
   const end = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
 
   const ask = useMutation({
     mutationFn: (history: Msg[]) => api.post<{ reply: string; links?: GuideLink[] }>('/ai/chat', { messages: history.slice(-10).map(({ role, content }) => ({ role, content })), page: pathname.slice(0, 120) }),
@@ -41,6 +42,15 @@ export function ChatWidget() {
 
   // A different account on the same browser starts a fresh conversation.
   useEffect(() => { setMsgs([]); }, [userId]);
+
+  useEffect(() => {
+    if (!open) return;
+    const dismissOutside = (event: MouseEvent) => { if (panel.current && !panel.current.contains(event.target as Node)) setOpen(false); };
+    const dismissOnScroll = () => setOpen(false);
+    document.addEventListener('mousedown', dismissOutside);
+    window.addEventListener('scroll', dismissOnScroll, true);
+    return () => { document.removeEventListener('mousedown', dismissOutside); window.removeEventListener('scroll', dismissOnScroll, true); };
+  }, [open]);
 
   if (!status.data?.chat) return null;
 
@@ -62,7 +72,7 @@ export function ChatWidget() {
         </button>
       )}
       {open && (
-        <section role="dialog" aria-label="BloodBridge assistant" className="no-print rise-in fixed inset-x-2 bottom-2 z-50 flex max-h-[min(36rem,calc(100dvh-1rem))] flex-col overflow-hidden rounded-[1.5rem] bg-white shadow-2xl ring-1 ring-ink-200 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[24rem]">
+        <section ref={panel} role="dialog" aria-label="BloodBridge assistant" className="no-print phone-pop fixed inset-x-2 bottom-2 z-50 flex max-h-[min(36rem,calc(100dvh-1rem))] flex-col overflow-hidden rounded-[1.5rem] bg-white shadow-2xl ring-1 ring-ink-200 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-[24rem]">
           <header className="flex items-center justify-between bg-gradient-to-r from-brand-700 to-wine-900 px-5 py-4 text-white">
             <div>
               <p className="font-extrabold">BloodBridge Assistant</p>
