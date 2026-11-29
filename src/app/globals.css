@@ -53,6 +53,8 @@ body {
 }
 
 :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+.bb-mobile-search:focus-within { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
+.bb-mobile-search input:focus-visible { outline: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
@@ -68,6 +70,87 @@ body {
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero-drop { animation: drop-in .7s cubic-bezier(.2,.8,.2,1) both; }
+}
+
+.landing-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: linear-gradient(135deg, #260d12, #40131d 52%, #642331);
+  animation: landing-intro-curtain 3s ease-in-out forwards;
+}
+.landing-intro__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(74vw, 34rem);
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(207 42 47 / 0.28), transparent 68%);
+  filter: blur(1.5rem);
+  transform: translate(-50%, -50%);
+  animation: landing-intro-glow 2.4s ease-in-out infinite alternate;
+}
+.landing-intro__drop {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(10rem, 22vw, 14rem);
+  height: auto;
+  transform-origin: center;
+  animation: landing-intro-drop 3s cubic-bezier(.2,.8,.2,1) forwards;
+}
+.landing-intro__caption {
+  position: absolute;
+  top: calc(50% + 9rem);
+  left: 50%;
+  margin: 0;
+  color: var(--color-plasma-300);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: landing-intro-caption 3s ease-in-out forwards;
+}
+.landing-intro__skip {
+  position: absolute;
+  top: max(1.25rem, env(safe-area-inset-top));
+  right: max(1.25rem, env(safe-area-inset-right));
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.08);
+  padding: 0.65rem 1rem;
+  color: white;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.landing-intro__skip:hover {
+  border-color: rgb(255 255 255 / 0.7);
+  background: rgb(255 255 255 / 0.16);
+}
+@keyframes landing-intro-curtain {
+  0%, 68% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+@keyframes landing-intro-drop {
+  0% { opacity: 0; transform: translate(-50%, calc(-50% + 3vh)) scale(.2); }
+  18%, 68% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, calc(-50% - 27vh)) scale(.48); }
+}
+@keyframes landing-intro-caption {
+  0%, 18% { opacity: 0; }
+  30%, 66% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes landing-intro-glow {
+  from { opacity: .5; transform: translate(-50%, -50%) scale(.85); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-intro, .landing-intro__glow, .landing-intro__drop, .landing-intro__caption { animation: none; }
 }
 
 @media print {

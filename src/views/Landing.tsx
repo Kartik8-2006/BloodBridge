@@ -78,7 +78,7 @@ function BloodCanvas() {
 
     // Floating blood drops
     const drops: { x: number; y: number; size: number; speed: number; phase: number; rot: number; rotSpeed: number }[] = [];
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 6; i++) {
       drops.push({
         x: Math.random() * 100,
         y: Math.random() * 100,
@@ -144,7 +144,7 @@ function BloodCanvas() {
         }
 
         const depth = (d.size - 12) / 28;
-        const alpha = 0.2 + depth * 0.5;
+        const alpha = 0.07 + depth * 0.14;
         drawDrop(dx, dy, d.size, d.rot, alpha);
       }
 
@@ -165,7 +165,7 @@ function BloodCanvas() {
 
       // Heartbeat line at bottom
       ctx.save();
-      ctx.strokeStyle = 'rgba(200, 0, 0, 0.12)';
+      ctx.strokeStyle = 'rgba(200, 0, 0, 0.07)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       const lineY = h - 60;
@@ -190,7 +190,43 @@ function BloodCanvas() {
 
 /* ─── 3D Hero Drop (CSS 3D) ────────────────────────────────────────── */
 
-function Hero3D() {
+function BloodDropMark({ gradientId, className }: { gradientId: string; className: string }) {
+  return (
+    <svg viewBox="0 0 120 160" className={className} aria-hidden="true" style={{ filter: 'drop-shadow(0 0 22px rgba(200,0,0,0.3))' }}>
+      <defs>
+        <radialGradient id={`${gradientId}-fill`} cx="40%" cy="35%" r="60%">
+          <stop offset="0%" stopColor="#ff4444" />
+          <stop offset="50%" stopColor="#cc0000" />
+          <stop offset="100%" stopColor="#660000" />
+        </radialGradient>
+        <radialGradient id={`${gradientId}-shine`} cx="35%" cy="30%" r="40%">
+          <stop offset="0%" stopColor="rgba(255,255,255,0.5)" />
+          <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+        </radialGradient>
+      </defs>
+      <path d="M60 8 C40 50, 10 85, 10 110 C10 140, 32 158, 60 158 C88 158, 110 140, 110 110 C110 85, 80 50, 60 8Z" fill={`url(#${gradientId}-fill)`} />
+      <ellipse cx="45" cy="80" rx="18" ry="25" fill={`url(#${gradientId}-shine)`} />
+      <path d="M25 115 L42 115 L48 100 L55 130 L62 95 L68 120 L72 115 L95 115" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function LandingIntro({ onSkip }: { onSkip: () => void }) {
+  const { t } = useLanguage();
+
+  return (
+    <div className="landing-intro" role="dialog" aria-modal="true" aria-label={t('BloodBridge introduction')}>
+      <div className="landing-intro__glow" aria-hidden="true" />
+      <BloodDropMark gradientId="intro-drop" className="landing-intro__drop" />
+      <p className="landing-intro__caption font-script">{t('Every drop counts')}</p>
+      <button type="button" autoFocus onClick={onSkip} className="landing-intro__skip">
+        {t('Skip intro')}
+      </button>
+    </div>
+  );
+}
+
+function Hero3D({ introPlaying }: { introPlaying: boolean }) {
   const { t } = useLanguage();
   const [mouseX, setMouseX] = useState(0);
   const [mouseY, setMouseY] = useState(0);
@@ -208,20 +244,21 @@ function Hero3D() {
     <section
       ref={heroRef}
       onMouseMove={handleMouseMove}
-      className="hero-3d-section relative overflow-hidden bg-gradient-to-b from-[#0a0000] via-[#1a0000] to-[#2a0505]"
+      className="hero-3d-section relative overflow-hidden bg-gradient-to-br from-[#260d12] via-[#40131d] to-[#642331]"
     >
       {/* Animated canvas background */}
       <BloodCanvas />
 
       {/* Radial glow behind the center */}
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[600px] rounded-full bg-red-900/20 blur-[120px] animate-pulse" />
-      <div className="absolute left-1/2 top-[40%] -translate-x-1/2 -translate-y-1/2 size-[350px] rounded-full bg-red-600/10 blur-[80px]" />
+      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[600px] rounded-full bg-red-900/15 blur-[120px] animate-pulse" />
+      <div className="absolute left-1/2 top-[40%] -translate-x-1/2 -translate-y-1/2 size-[350px] rounded-full bg-plasma-400/5 blur-[80px]" />
 
       {/* 3D content */}
-      <div className="relative z-10 flex min-h-[calc(100vh-76px)] flex-col items-center justify-center px-6 py-12" style={{ perspective: '1200px' }}>
+      <div className="relative z-10 flex min-h-[calc(100svh-64px)] flex-col items-center justify-center px-6 py-12 lg:min-h-[calc(100svh-118px)] xl:min-h-[calc(100svh-136px)]" style={{ perspective: '1200px' }}>
         {/* 3D Blood drop icon */}
         <div
-          className="blood-drop-3d mb-4"
+          className={clsx('blood-drop-3d mb-4 transition-opacity duration-300', introPlaying && 'opacity-0')}
+          aria-hidden={introPlaying}
           style={{
             transform: `rotateY(${mouseX * 15}deg) rotateX(${-mouseY * 15}deg)`,
             transformStyle: 'preserve-3d',
@@ -230,25 +267,8 @@ function Hero3D() {
         >
           <div className="relative">
             {/* Drop shadow / glow */}
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-28 rounded-full bg-red-600/30 blur-[40px]" />
-            {/* SVG Blood Drop */}
-            <svg viewBox="0 0 120 160" className="relative size-28 sm:size-32 drop-shadow-[0_0_40px_rgba(200,0,0,0.6)]" style={{ filter: 'drop-shadow(0 0 30px rgba(200,0,0,0.5))' }}>
-              <defs>
-                <radialGradient id="drop3d" cx="40%" cy="35%" r="60%">
-                  <stop offset="0%" stopColor="#ff4444" />
-                  <stop offset="50%" stopColor="#cc0000" />
-                  <stop offset="100%" stopColor="#660000" />
-                </radialGradient>
-                <radialGradient id="dropShine" cx="35%" cy="30%" r="40%">
-                  <stop offset="0%" stopColor="rgba(255,255,255,0.5)" />
-                  <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-                </radialGradient>
-              </defs>
-              <path d="M60 8 C40 50, 10 85, 10 110 C10 140, 32 158, 60 158 C88 158, 110 140, 110 110 C110 85, 80 50, 60 8Z" fill="url(#drop3d)" />
-              <ellipse cx="45" cy="80" rx="18" ry="25" fill="url(#dropShine)" />
-              {/* Heartbeat inside */}
-              <path d="M25 115 L42 115 L48 100 L55 130 L62 95 L68 120 L72 115 L95 115" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-28 rounded-full bg-red-600/20 blur-[40px]" />
+            <BloodDropMark gradientId="hero-drop" className="relative size-28 sm:size-32 drop-shadow-[0_0_28px_rgba(200,0,0,0.35)]" />
           </div>
         </div>
 
@@ -261,20 +281,20 @@ function Hero3D() {
             transition: 'transform 0.2s ease-out',
           }}
         >
-          <p className="font-script text-2xl text-red-400/80 sm:text-3xl hero-fade-in" style={{ animationDelay: '0.2s' }}>{t('Every drop counts')}</p>
-          <h1 className="mt-3 text-4xl font-black leading-[1.02] tracking-tight text-white sm:text-5xl xl:text-6xl hero-fade-in" style={{ animationDelay: '0.4s' }}>
-            {t('Blood help, ')}<span className="bg-gradient-to-r from-red-400 to-red-600 bg-clip-text text-transparent">{t('without delay.')}</span>
+          <p className="font-script text-2xl text-plasma-300 sm:text-3xl hero-fade-in" style={{ animationDelay: '0.2s' }}>{t('Every drop counts')}</p>
+          <h1 className="mt-3 text-4xl font-extrabold leading-[1.02] tracking-tight text-white sm:text-5xl xl:text-6xl hero-fade-in" style={{ animationDelay: '0.4s' }}>
+            {t('Blood help, ')}<span className="text-plasma-300">{t('without delay.')}</span>
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base font-medium leading-relaxed text-red-200/80 sm:text-lg hero-fade-in" style={{ animationDelay: '0.6s' }}>
+          <p className="mx-auto mt-4 max-w-2xl text-base font-medium leading-relaxed text-white/80 sm:text-lg hero-fade-in" style={{ animationDelay: '0.6s' }}>
             {t('BloodBridge connects patients\u2019 families, willing donors and verified hospitals, so the right help is reached in minutes instead of hours of phone calls.')}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-4 hero-fade-in" style={{ animationDelay: '0.8s' }}>
-            <Link href="/hospitals" className="group relative inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-red-600 to-red-700 px-7 py-3.5 text-sm font-extrabold uppercase tracking-wider text-white shadow-[0_0_30px_rgba(200,0,0,0.4)] transition-all duration-300 hover:shadow-[0_0_50px_rgba(200,0,0,0.6)] hover:scale-105">
+            <Link href="/hospitals" className="group relative inline-flex items-center gap-2 rounded-full bg-brand-600 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-black/15 transition-all duration-300 hover:bg-brand-700 hover:scale-[1.02]">
               <Droplets className="size-5" />
               {t('Find blood')}
               <span className="absolute inset-0 rounded-full bg-white/10 opacity-0 transition group-hover:opacity-100" />
             </Link>
-            <Link href="/sign-up" className="group relative inline-flex items-center gap-2 rounded-full border-2 border-red-500/50 bg-white/5 px-7 py-3.5 text-sm font-extrabold uppercase tracking-wider text-white backdrop-blur-sm transition-all duration-300 hover:border-red-400 hover:bg-white/10 hover:scale-105">
+            <Link href="/sign-up" className="group relative inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/5 px-7 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition-all duration-300 hover:border-white/70 hover:bg-white/10 hover:scale-[1.02]">
               <HeartPulse className="size-5" />
               {t('Donate blood')}
             </Link>
@@ -291,7 +311,7 @@ function Hero3D() {
               { to: '/for-hospitals', label: t('For hospitals') },
             ].map((tab) => (
               <li key={tab.to}>
-                <Link href={tab.to} className="block rounded-full border border-red-800/40 bg-red-950/40 px-4 py-2 text-xs font-bold uppercase tracking-wider text-red-300 backdrop-blur-sm transition hover:border-red-600/60 hover:bg-red-900/40 hover:text-white">
+                <Link href={tab.to} className="block rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white/80 backdrop-blur-sm transition hover:border-white/35 hover:bg-white/10 hover:text-white">
                   {tab.label}
                 </Link>
               </li>
@@ -301,7 +321,7 @@ function Hero3D() {
 
         {/* Scroll indicator */}
         <div className="mt-8 hero-fade-in" style={{ animationDelay: '1.2s' }}>
-          <div className="flex flex-col items-center gap-1.5 text-red-400/50">
+          <div className="flex flex-col items-center gap-1.5 text-white/40">
             <span className="text-xs font-bold uppercase tracking-widest">{t('Scroll')}</span>
             <div className="h-8 w-[1.5px] bg-gradient-to-b from-red-500/50 to-transparent animate-pulse" />
           </div>
@@ -336,9 +356,9 @@ function Feature3DCard({ icon: Icon, title, text, to, delay }: { icon: typeof Dr
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => { setHovered(false); setMouse({ x: 0, y: 0 }); }}
           onMouseMove={handleMove}
-          className="group relative overflow-hidden rounded-2xl border border-red-900/30 bg-gradient-to-br from-[#1a0505] to-[#0d0000] p-8 shadow-lg transition-all duration-300 hover:shadow-[0_0_40px_rgba(200,0,0,0.15)]"
+          className="group relative overflow-hidden rounded-2xl border border-[#eee5dc] bg-white p-8 shadow-[0_12px_36px_-24px_rgba(57,30,27,0.35)] transition-all duration-300 hover:border-brand-200 hover:shadow-[0_20px_44px_-24px_rgba(57,30,27,0.3)]"
           style={{
-            transform: hovered ? `rotateY(${mouse.x * 10}deg) rotateX(${-mouse.y * 10}deg) translateZ(20px)` : 'none',
+            transform: hovered ? `rotateY(${mouse.x * 3}deg) rotateX(${-mouse.y * 3}deg) translateY(-2px)` : 'none',
             transformStyle: 'preserve-3d',
             transition: 'transform 0.2s ease-out, box-shadow 0.3s',
           }}
@@ -347,17 +367,17 @@ function Feature3DCard({ icon: Icon, title, text, to, delay }: { icon: typeof Dr
           <div
             className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
             style={{
-              background: hovered ? `radial-gradient(circle at ${(mouse.x + 1) * 50}% ${(mouse.y + 1) * 50}%, rgba(200,0,0,0.15), transparent 60%)` : 'none',
+              background: hovered ? `radial-gradient(circle at ${(mouse.x + 1) * 50}% ${(mouse.y + 1) * 50}%, rgba(200,0,0,0.06), transparent 60%)` : 'none',
             }}
           />
 
           <div className="relative z-10" style={{ transform: 'translateZ(30px)' }}>
-            <div className="mb-5 inline-flex rounded-xl bg-red-900/30 p-3 ring-1 ring-red-800/30">
-              <Icon className="size-7 text-red-400" />
+            <div className="mb-5 inline-flex rounded-xl bg-brand-50 p-3 ring-1 ring-brand-100">
+              <Icon className="size-7 text-brand-700" />
             </div>
-            <h3 className="text-xl font-extrabold text-white">{t(title)}</h3>
-            <p className="mt-3 text-sm leading-relaxed text-red-200/60">{t(text)}</p>
-            <span className="mt-5 inline-block text-sm font-extrabold uppercase tracking-wider text-red-500 transition group-hover:text-red-400">{t('Learn more')} →</span>
+            <h3 className="text-xl font-bold text-ink-800">{t(title)}</h3>
+            <p className="mt-3 text-sm leading-relaxed text-ink-600">{t(text)}</p>
+            <span className="mt-5 inline-block text-sm font-bold text-brand-700 transition group-hover:text-brand-900">{t('Learn more')} →</span>
           </div>
         </div>
       </Link>
@@ -390,27 +410,27 @@ function Slides3D() {
 
   return (
     <section
-      className="relative overflow-hidden bg-gradient-to-b from-[#0d0000] to-[#1a0505] py-20"
+      className="relative overflow-hidden bg-[#faf7f2] py-20"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-roledescription="carousel"
       aria-label={t('How a request works')}
     >
       {/* Background glow */}
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[500px] rounded-full bg-red-900/10 blur-[100px]" />
+      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-[500px] rounded-full bg-brand-100/35 blur-[100px]" />
 
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 sm:px-16 md:grid-cols-2">
-        <button type="button" onClick={() => go(-1)} aria-label="Previous" className="absolute left-2 top-1/2 hidden size-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-red-800/40 bg-red-950/60 text-red-300 hover:bg-red-900/60 sm:grid">
+        <button type="button" onClick={() => go(-1)} aria-label="Previous" className="absolute left-2 top-1/2 hidden size-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-ink-200 bg-white text-ink-700 shadow-sm hover:bg-brand-50 sm:grid">
           <ChevronLeft className="size-5" />
         </button>
-        <button type="button" onClick={() => go(1)} aria-label="Next" className="absolute right-2 top-1/2 hidden size-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-red-800/40 bg-red-950/60 text-red-300 hover:bg-red-900/60 sm:grid">
+        <button type="button" onClick={() => go(1)} aria-label="Next" className="absolute right-2 top-1/2 hidden size-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-ink-200 bg-white text-ink-700 shadow-sm hover:bg-brand-50 sm:grid">
           <ChevronRight className="size-5" />
         </button>
 
         <div key={i} className="rise-in">
-          <p className="font-script text-3xl text-red-400/80 sm:text-4xl">{t(s.script)}</p>
-          <h2 className="mt-2 text-3xl font-black leading-tight text-white sm:text-4xl">{t(s.title)}</h2>
-          <p className="mt-4 max-w-lg text-lg leading-relaxed text-red-200/70">{t(s.text)}</p>
+          <p className="font-script text-3xl text-brand-700 sm:text-4xl">{t(s.script)}</p>
+          <h2 className="mt-2 text-3xl font-extrabold leading-tight text-ink-900 sm:text-4xl">{t(s.title)}</h2>
+          <p className="mt-4 max-w-lg text-lg leading-relaxed text-ink-600">{t(s.text)}</p>
           <PillLink to="/how-it-works" tone="red" className="mt-6">{t('See the full flow')}</PillLink>
         </div>
 
@@ -418,10 +438,10 @@ function Slides3D() {
         <div className="mx-auto" style={{ perspective: '600px' }}>
           <div
             key={i}
-            className="rise-in grid size-52 place-items-center rounded-3xl border border-red-800/30 bg-gradient-to-br from-red-950/80 to-[#0d0000] shadow-[0_0_60px_rgba(200,0,0,0.15)] sm:size-64"
+            className="rise-in grid size-52 place-items-center rounded-3xl border border-[#eadbd2] bg-white shadow-[0_18px_48px_-30px_rgba(57,30,27,0.4)] sm:size-64"
             style={{ transformStyle: 'preserve-3d', animation: 'float-3d 4s ease-in-out infinite' }}
           >
-            <Icon className="size-20 text-red-500/80" strokeWidth={1.2} />
+            <Icon className="size-20 text-brand-600" strokeWidth={1.2} />
           </div>
         </div>
       </div>
@@ -429,7 +449,7 @@ function Slides3D() {
       <div className="mt-8 flex justify-center gap-2.5">
         {SLIDES.map((_, n) => (
           <button key={n} type="button" onClick={() => setI(n)} aria-label={`${t('Show step')} ${n + 1}`} aria-current={n === i}
-            className={clsx('size-3 cursor-pointer rounded-full transition', n === i ? 'bg-red-500 shadow-[0_0_10px_rgba(200,0,0,0.6)]' : 'bg-red-900/50')} />
+            className={clsx('size-3 cursor-pointer rounded-full transition', n === i ? 'bg-brand-600' : 'bg-ink-300')} />
         ))}
       </div>
     </section>
@@ -449,19 +469,19 @@ function BloodStats({ stats }: { stats: PublicStats | undefined }) {
   ], [s, t]);
 
   return (
-    <section className="relative overflow-hidden bg-[#0d0000] py-16">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(120,0,0,0.08),transparent_70%)]" />
+    <section className="relative overflow-hidden bg-[#4a1216] py-16">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.06),transparent_70%)]" />
       <div className="relative mx-auto grid max-w-6xl gap-6 px-5 sm:px-8 md:grid-cols-3">
         {items.map((item, idx) => {
           const Icon = item.icon;
           return (
-            <div key={idx} className="group rounded-2xl border border-red-900/30 bg-gradient-to-br from-red-950/40 to-[#0a0000] p-8 text-center transition hover:border-red-800/50 hover:shadow-[0_0_30px_rgba(200,0,0,0.1)]">
-              <div className="mx-auto mb-4 inline-flex rounded-full border border-red-800/30 bg-red-950/40 p-3">
-                <Icon className="size-6 text-red-400" />
+            <div key={idx} className="group rounded-2xl border border-white/10 bg-white/[0.06] p-8 text-center transition hover:border-white/25 hover:bg-white/[0.09]">
+              <div className="mx-auto mb-4 inline-flex rounded-full border border-white/15 bg-white/[0.06] p-3">
+                <Icon className="size-6 text-plasma-300" />
               </div>
               <p className="text-4xl font-black tracking-tight text-white sm:text-5xl">{item.value}</p>
-              <p className="mt-2 text-sm font-bold leading-snug text-red-200/70">{item.label}</p>
-              <p className="mt-3 text-xs font-bold uppercase tracking-widest text-red-500/60">{item.note}</p>
+              <p className="mt-2 text-sm font-medium leading-snug text-white/80">{item.label}</p>
+              <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-plasma-300/80">{item.note}</p>
             </div>
           );
         })}
@@ -479,20 +499,32 @@ interface NetworkItem { id: string; name: string; city: string | null; state: st
 
 export default function Landing() {
   const { t } = useLanguage();
+  const [introPlaying, setIntroPlaying] = useState(true);
   const stats = useQuery({ queryKey: ['public-stats'], queryFn: () => api.get<PublicStats>('/public/stats'), staleTime: 60_000 });
   const net = useQuery({ queryKey: ['public-network'], queryFn: () => api.get<{ items: NetworkItem[] }>('/public/network'), staleTime: 60_000 });
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setIntroPlaying(false);
+      return;
+    }
+
+    const timeout = window.setTimeout(() => setIntroPlaying(false), 3000);
+    return () => window.clearTimeout(timeout);
+  }, []);
 
   return (
     <>
       {/* 3D Hero */}
-      <Hero3D />
+      <Hero3D introPlaying={introPlaying} />
+      {introPlaying && <LandingIntro onSkip={() => setIntroPlaying(false)} />}
 
       {/* Feature cards */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#2a0505] to-[#0d0000] py-20">
+      <section className="relative overflow-hidden bg-[#faf7f2] py-20">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="mb-12 text-center">
-            <p className="font-script text-3xl text-red-400/80">{t('What we do')}</p>
-            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{t('Three paths, one mission')}</h2>
+            <p className="font-script text-3xl text-brand-700">{t('What we do')}</p>
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-ink-900 sm:text-4xl">{t('Three paths, one mission')}</h2>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             <Feature3DCard icon={HeartPulse} title="Become a Donor" text="Check your eligibility, set your location and get alerted when a patient near you needs your group." to="/donate" delay={0.2} />
@@ -509,42 +541,42 @@ export default function Landing() {
       <BloodStats stats={stats.data} />
 
       {/* Hospitals / network section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#0d0000] to-[#1a0505] py-20">
+      <section className="relative overflow-hidden bg-white py-20">
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="mb-10 text-center">
-            <p className="font-script text-3xl text-red-400/80">{t('Latest from the network')}</p>
-            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{t('Newly verified hospitals')}</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-lg leading-relaxed text-red-200/60">{t('Facilities that completed our document review and can now receive blood requests.')}</p>
+            <p className="font-script text-3xl text-brand-700">{t('Latest from the network')}</p>
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-ink-900 sm:text-4xl">{t('Newly verified hospitals')}</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-lg leading-relaxed text-ink-600">{t('Facilities that completed our document review and can now receive blood requests.')}</p>
           </div>
 
           {net.data && net.data.items.length > 0 ? (
             <div className="grid gap-5 md:grid-cols-2">
               {net.data.items.map((h) => (
-                <article key={h.id} className="group flex overflow-hidden rounded-2xl border border-red-900/30 bg-gradient-to-r from-red-950/40 to-[#0a0000] shadow-lg transition hover:border-red-800/40 hover:shadow-[0_0_30px_rgba(200,0,0,0.1)]">
-                  <div className="grid w-28 shrink-0 place-items-center bg-gradient-to-br from-red-900/60 to-red-950/80 text-red-400 sm:w-44">
+                <article key={h.id} className="group flex overflow-hidden rounded-2xl border border-[#eee5dc] bg-white shadow-[0_12px_36px_-24px_rgba(57,30,27,0.35)] transition hover:border-brand-200 hover:shadow-[0_20px_44px_-24px_rgba(57,30,27,0.3)]">
+                  <div className="grid w-28 shrink-0 place-items-center bg-brand-50 text-brand-700 sm:w-44">
                     <Building2 className="size-12" strokeWidth={1.4} />
                   </div>
                   <div className="min-w-0 p-6">
-                    <p className="text-xs font-bold uppercase tracking-widest text-red-500">{t(TYPE_LABEL[h.type])}{h.hasEmergency ? ` · ${t('Emergency care')}` : ''}</p>
-                    <h3 className="mt-1 truncate text-xl font-extrabold text-white">{h.name}</h3>
-                    <p className="mt-1 text-sm text-red-200/60">{[h.city, h.state].filter(Boolean).join(', ') || t('Location on file')}</p>
-                    <Link href={`/hospitals/${h.id}`} className="mt-4 inline-block rounded-full bg-red-600 px-5 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-[0_0_15px_rgba(200,0,0,0.3)] hover:bg-red-700">{t('View hospital')}</Link>
+                    <p className="text-xs font-bold uppercase tracking-widest text-brand-700">{t(TYPE_LABEL[h.type])}{h.hasEmergency ? ` · ${t('Emergency care')}` : ''}</p>
+                    <h3 className="mt-1 truncate text-xl font-bold text-ink-900">{h.name}</h3>
+                    <p className="mt-1 text-sm text-ink-600">{[h.city, h.state].filter(Boolean).join(', ') || t('Location on file')}</p>
+                    <Link href={`/hospitals/${h.id}`} className="mt-4 inline-block rounded-full bg-brand-600 px-5 py-2 text-xs font-bold text-white hover:bg-brand-700">{t('View hospital')}</Link>
                   </div>
                 </article>
               ))}
             </div>
           ) : (
-            <div className="mx-auto max-w-2xl rounded-2xl border border-dashed border-red-900/40 bg-red-950/20 p-10 text-center">
-              <p className="text-lg font-bold text-white">{t('No hospital is verified yet.')}</p>
-              <p className="mt-2 text-red-200/60">{t('Be the first in your city. Claim your listing, submit your licence and start receiving requests.')}</p>
-              <Link href="/for-hospitals" className="mt-6 inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-extrabold uppercase tracking-wider text-white shadow-[0_0_20px_rgba(200,0,0,0.3)] hover:bg-red-700">
+            <div className="mx-auto max-w-2xl rounded-2xl border border-dashed border-brand-200 bg-[#faf7f2] p-10 text-center">
+              <p className="text-lg font-bold text-ink-900">{t('No hospital is verified yet.')}</p>
+              <p className="mt-2 text-ink-600">{t('Be the first in your city. Claim your listing, submit your licence and start receiving requests.')}</p>
+              <Link href="/for-hospitals" className="mt-6 inline-flex items-center gap-2 rounded-full bg-brand-600 px-6 py-3 text-sm font-bold text-white hover:bg-brand-700">
                 {t('Register your hospital')}
               </Link>
             </div>
           )}
 
           <div className="mt-10 flex justify-center">
-            <Link href="/hospitals" className="inline-flex w-full max-w-xl items-center justify-center gap-2 rounded-full border border-red-800/40 bg-red-950/40 px-6 py-4 text-sm font-extrabold uppercase tracking-wider text-red-300 transition hover:border-red-600/60 hover:bg-red-900/40 hover:text-white">
+            <Link href="/hospitals" className="inline-flex w-full max-w-xl items-center justify-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-6 py-4 text-sm font-bold text-brand-800 transition hover:border-brand-400 hover:bg-brand-100">
               <Zap className="size-5" />
               {t('Search all hospitals and blood banks')}
             </Link>

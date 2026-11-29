@@ -31,7 +31,7 @@ function SearchBox({ onDone, className }: { onDone?: () => void; className?: str
     onDone?.();
   };
   return (
-    <form onSubmit={submit} role="search" className={clsx('flex items-center rounded-full border border-ink-200 bg-white px-4', className)}>
+    <form onSubmit={submit} role="search" className={clsx('bb-mobile-search flex items-center rounded-full border border-ink-200 bg-white px-4', className)}>
       <Search className="size-4 shrink-0 text-ink-400" />
       <input autoFocus aria-label={t('Search hospitals and blood banks')} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search hospitals, blood banks, cities…')} className="h-11 min-w-0 flex-1 bg-transparent px-3 text-sm focus:outline-none" />
     </form>
@@ -107,19 +107,19 @@ export function PublicHeader() {
   return (
     <header className="bg-white pt-[64px] shadow-[0_1px_0_0_theme(--color-ink-200)] xl:pt-[76px]">
       <div className="fixed inset-x-0 top-0 z-40 bg-white shadow-[0_1px_0_0_theme(--color-ink-200)]">
-      <div className="mx-auto flex h-[64px] max-w-[112rem] items-center justify-between gap-5 px-5 sm:px-8 xl:h-[76px] xl:px-12">
+      <div className="mx-auto flex h-[64px] max-w-[112rem] items-center justify-between gap-2 px-3 sm:gap-5 sm:px-8 xl:h-[76px] xl:px-12">
         <Link href="/" aria-label="BloodBridge home" className="shrink-0"><Logo className="origin-left scale-95 sm:scale-100" /></Link>
 
         <div className="hidden flex-1 justify-center lg:flex"><SmartSearchBox /></div>
 
-        <LanguageSelector className="shrink-0 lg:mr-1" />
+        <div className="hidden shrink-0 sm:flex lg:mr-1"><LanguageSelector /></div>
         <div className="hidden items-center gap-3 lg:flex">
           <SignedOut><Link href="/sign-in" className="mr-1 text-sm font-bold text-ink-700 transition hover:text-brand-700">{t('Sign in')}</Link></SignedOut>
           <Actions />
         </div>
 
         <SignedIn>
-          <Link href="/app/dashboard" className="rounded-full bg-brand-600 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-glow transition hover:bg-brand-700 lg:hidden">{t('Dashboard')}</Link>
+          <Link href="/app/dashboard" className="hidden rounded-full bg-brand-600 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-glow transition hover:bg-brand-700 sm:inline-flex lg:hidden">{t('Dashboard')}</Link>
         </SignedIn>
 
         <button type="button" onClick={() => setDrawer((d) => !d)} aria-expanded={drawer} aria-label={t('Menu')} className="cursor-pointer rounded-xl p-2.5 text-ink-800 hover:bg-ink-100 lg:hidden">
@@ -154,7 +154,7 @@ export function PublicHeader() {
       </nav>
 
       {drawer && (
-        <div className="rise-in max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-ink-200 bg-white px-4 pb-8 pt-4 lg:hidden">
+        <div className="rise-in relative z-[60] max-h-[calc(100dvh-64px)] overflow-y-auto border-t border-ink-200 bg-white px-4 pb-8 pt-4 lg:hidden">
           <div className="mb-4"><LanguageSelector /></div>
           <SearchBox onDone={() => setDrawer(false)} />
           <ul className="mt-3 divide-y divide-ink-100">
