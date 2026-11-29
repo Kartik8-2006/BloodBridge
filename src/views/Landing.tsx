@@ -9,6 +9,7 @@ import { api } from '../lib/api';
 import { number } from '../lib/format';
 import { useLanguage } from '../lib/language';
 import type { PublicStats } from '../lib/types';
+import { LandingEffects } from '../components/site/LandingEffects';
 
 interface NetworkItem { id: string; name: string; city: string | null; state: string | null }
 
@@ -24,7 +25,15 @@ export default function Landing() {
   };
   return (
     <div className="bb-home">
-      <section className="bb-hero"><div className="bb-container bb-hero-grid">
+      <section className="bb-hero" onMouseMove={event => {
+        if (!window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        event.currentTarget.style.setProperty('--hero-x', `${((event.clientX - bounds.left) / bounds.width - 0.5) * 7}deg`);
+        event.currentTarget.style.setProperty('--hero-y', `${-((event.clientY - bounds.top) / bounds.height - 0.5) * 7}deg`);
+      }} onMouseLeave={event => {
+        event.currentTarget.style.setProperty('--hero-x', '0deg');
+        event.currentTarget.style.setProperty('--hero-y', '0deg');
+      }}><LandingEffects /><div className="bb-container bb-hero-grid">
         <div className="bb-hero-copy">
           <p className="bb-eyebrow"><span className="bb-mini-heart"><Heart size={14} fill="currentColor" /></span>{t('A little of you. A lifetime for someone.')}</p>
           <h1>{t('Someone’s tomorrow')}<br /><span>{t('starts with you.')}</span></h1>

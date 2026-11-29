@@ -338,3 +338,19 @@ dialog::backdrop { backdrop-filter: blur(3px); }
 .bb-hero-visual { padding-bottom: 80px; }
 .bb-floating-note { bottom: 0; }
 @media (min-width: 761px) { .bb-hero h1 { font-size: clamp(2.8rem, 4.1vw, 3.65rem); } }
+
+/* Restored intro, floating blood drops, and pointer-driven depth. */
+.bb-hero { position: relative; isolation: isolate; overflow: hidden; perspective: 1400px; }
+.bb-hero-grid { position: relative; z-index: 1; }
+.bb-blood-canvas { pointer-events: none; z-index: 0; }
+.bb-hero-drop { position: absolute; z-index: 0; top: 18px; left: 48%; width: 65px; height: 85px; opacity: .5; pointer-events: none; }
+.bb-hero .landing-intro { position: fixed; z-index: 100; margin: 0; border: 0; padding: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; color: white; }
+.bb-hero .landing-intro::backdrop { background: #260d12; }
+@media (prefers-reduced-motion: no-preference) {
+  .bb-hero-visual { transform: rotateY(var(--hero-x, 0deg)) rotateX(var(--hero-y, 0deg)); transition: transform .25s ease-out; transform-style: preserve-3d; }
+  .bb-hero-copy { animation: hero-fade-in .8s ease-out both; }
+  .bb-floating-note { animation: bb-note-float 5s ease-in-out infinite; }
+}
+@keyframes bb-note-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@media (max-width: 760px) { .bb-hero-drop { top: auto; bottom: 24px; left: auto; right: 24px; width: 42px; height: 56px; } }
+@media (prefers-reduced-motion: reduce) { .bb-hero-visual, .bb-floating-note { transform: none; animation: none; }.bb-blood-canvas, .bb-hero-drop, .landing-intro { display: none; } }
