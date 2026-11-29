@@ -1,4 +1,4 @@
-import { SignedIn, SignedOut } from '@clerk/clerk-react';
+import { ClerkLoading, SignedIn, SignedOut } from '@clerk/clerk-react';
 import { ChevronDown, Droplets, Menu, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -28,7 +28,7 @@ function SearchBox({ onDone, className }: { onDone?: () => void; className?: str
   return (
     <form onSubmit={submit} role="search" className={clsx('flex items-center rounded-full border border-ink-200 bg-white px-4', className)}>
       <Search className="size-4 shrink-0 text-ink-400" />
-      <input autoFocus aria-label="Search hospitals and blood banks" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search hospitals, blood banks, cities…" className="h-11 min-w-0 flex-1 bg-transparent px-3 text-sm focus:outline-none" />
+      <input aria-label="Search hospitals and blood banks" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search hospitals, blood banks, cities…" className="h-11 min-w-0 flex-1 bg-transparent px-3 text-sm focus:outline-none" />
     </form>
   );
 }
@@ -61,7 +61,7 @@ function SmartSearchBox({ onDone }: { onDone?: () => void }) {
   return (
     <div ref={rootRef} className="bb-smart-search relative">
       <form onSubmit={submit} role="search" className="flex w-[19rem] items-center rounded-full border border-ink-300 bg-white px-4 shadow-[0_6px_20px_rgb(24_28_34_/_0.08)]">
-        <input autoFocus aria-label="Search BloodBridge" value={q} onFocus={() => setActive(true)} onChange={(e) => { setQ(e.target.value); setActive(true); }} placeholder="Search BloodBridge..." className="h-11 min-w-0 flex-1 bg-transparent text-sm focus:outline-none" />
+        <input aria-label="Search BloodBridge" value={q} onFocus={() => setActive(true)} onChange={(e) => { setQ(e.target.value); setActive(true); }} placeholder="Search BloodBridge..." className="h-11 min-w-0 flex-1 bg-transparent text-sm focus:outline-none" />
         {q && <button type="button" onClick={() => { setQ(''); setActive(false); }} aria-label="Clear search" className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full text-ink-400 transition hover:bg-ink-100 hover:text-brand-700"><X className="size-4" /></button>}
       </form>
       <div className={clsx('absolute right-0 top-[calc(100%+0.65rem)] w-[19rem] overflow-hidden rounded-2xl border border-ink-200 bg-white p-2 shadow-xl', query && active && 'phone-pop', (!query || !active) && 'hidden')}>
@@ -77,6 +77,9 @@ function Actions({ stacked }: { stacked?: boolean }) {
   return (
     <div className={clsx('flex gap-3', stacked && 'flex-col')}>
       <Link to="/hospitals" className={clsx(base, 'border-2 border-plasma-400 text-plasma-700 hover:bg-plasma-50')}><Search className="size-4" /> Find Blood</Link>
+      <ClerkLoading>
+        <Link to="/sign-up" className={clsx(base, 'bg-brand-600 text-white shadow-glow hover:bg-brand-700')}><Droplets className="size-4" /> Donate Blood</Link>
+      </ClerkLoading>
       <SignedOut>
         <Link to="/sign-up" className={clsx(base, 'bg-brand-600 text-white shadow-glow hover:bg-brand-700')}><Droplets className="size-4" /> Donate Blood</Link>
       </SignedOut>
@@ -113,6 +116,7 @@ export function PublicHeader() {
         <div className="hidden flex-1 justify-center lg:flex"><SmartSearchBox /></div>
 
         <div className="hidden items-center gap-3 lg:flex">
+          <ClerkLoading><Link to="/sign-in" className="mr-1 text-sm font-bold text-ink-700 transition hover:text-brand-700">Sign in</Link></ClerkLoading>
           <SignedOut><Link to="/sign-in" className="mr-1 text-sm font-bold text-ink-700 transition hover:text-brand-700">Sign in</Link></SignedOut>
           <Actions />
         </div>

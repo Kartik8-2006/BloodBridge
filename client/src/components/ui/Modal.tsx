@@ -12,13 +12,6 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
     if (!open && dlg.open) dlg.close();
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const dismiss = () => onClose();
-    window.addEventListener('scroll', dismiss, true);
-    return () => window.removeEventListener('scroll', dismiss, true);
-  }, [open, onClose]);
-
   return (
     <dialog
       ref={ref}

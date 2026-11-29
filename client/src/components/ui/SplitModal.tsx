@@ -46,13 +46,6 @@ export function SplitModal({
     return () => document.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  useEffect(() => {
-    if (!open) return;
-    const dismiss = () => onClose();
-    window.addEventListener('scroll', dismiss, true);
-    return () => window.removeEventListener('scroll', dismiss, true);
-  }, [open, onClose]);
-
   return (
     <dialog
       ref={ref}

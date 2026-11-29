@@ -46,10 +46,8 @@ export function ChatWidget() {
   useEffect(() => {
     if (!open) return;
     const dismissOutside = (event: MouseEvent) => { if (panel.current && !panel.current.contains(event.target as Node)) setOpen(false); };
-    const dismissOnScroll = () => setOpen(false);
     document.addEventListener('mousedown', dismissOutside);
-    window.addEventListener('scroll', dismissOnScroll, true);
-    return () => { document.removeEventListener('mousedown', dismissOutside); window.removeEventListener('scroll', dismissOnScroll, true); };
+    return () => document.removeEventListener('mousedown', dismissOutside);
   }, [open]);
 
   if (!status.data?.chat) return null;
