@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { createServer } from 'node:http';
+import { parse } from 'node:url';
 import { verifyToken } from '@clerk/backend';
 import next from 'next';
 import { loadEnv } from './src/server/config/env';
@@ -19,7 +20,8 @@ app.prepare().then(() => {
   const env = loadEnv();
   const db = createPrisma(env.DATABASE_URL);
   const server = createServer((req, res) => {
-    void handle(req, res);
+    const parsedUrl = parse(req.url ?? '/', true);
+    void handle(req, res, parsedUrl);
   });
 
   attachSocket(server, {
