@@ -1,5 +1,6 @@
 import { CalendarClock, Check, Droplets, HeartPulse, Scale, UserRound } from 'lucide-react';
 import { PageBanner, PillLink, Section, SectionTitle } from '../components/site/parts';
+import Camps from './camps/Camps';
 
 const RULES = [
   { icon: UserRound, title: 'Age 18 to 65', text: 'Donors must be adults in good health.' },
@@ -17,7 +18,7 @@ const STEPS = [
 export default function Donate() {
   return (
     <>
-      <PageBanner title="Become a Donor" text="One donation can help up to three patients. Join the donors who answer when it matters." tabs={[{ id: 'eligibility', label: 'Eligibility' }, { id: 'process', label: 'Donation process' }, { id: 'privacy', label: 'Your privacy' }]} />
+      <PageBanner title="Become a Donor" text="One donation can help up to three patients. Join the donors who answer when it matters." tabs={[{ id: 'eligibility', label: 'Eligibility' }, { id: 'process', label: 'Donation process' }, { id: 'camps', label: 'Donation camps' }, { id: 'privacy', label: 'Your privacy' }]} />
 
       <Section id="eligibility">
         <SectionTitle script="Who can donate" title="Eligibility at a glance" text="BloodBridge checks these automatically, and the hospital always does the final screening before any donation." />
@@ -42,6 +43,13 @@ export default function Donate() {
             </li>
           ))}
         </ol>
+      </Section>
+
+      <Section id="camps">
+        <SectionTitle script="Near you" title="Donation camps" text="Upcoming camps run by verified hospitals. Reserve a slot and show up on the day." />
+        <div className="mx-auto max-w-6xl">
+          <Camps />
+        </div>
       </Section>
 
       <Section id="privacy">

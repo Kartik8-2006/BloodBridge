@@ -1,5 +1,6 @@
 import { BadgeCheck, BellRing, ClipboardCheck, FileText, Users } from 'lucide-react';
 import { PageBanner, PillLink, Section, SectionTitle } from '../components/site/parts';
+import Hospitals from './Hospitals';
 
 const BENEFITS = [
   { icon: BellRing, title: 'Requests that come with donors', text: 'Families send requests to you, and nearby matching donors are alerted automatically.' },
@@ -16,7 +17,7 @@ const STEPS = [
 export default function ForHospitals() {
   return (
     <>
-      <PageBanner title="For Hospitals" text="Join the verified network and let donors come to you." tabs={[{ id: 'benefits', label: 'Benefits' }, { id: 'verification', label: 'Verification' }]} />
+      <PageBanner title="For Hospitals" text="Join the verified network and let donors come to you." tabs={[{ id: 'benefits', label: 'Benefits' }, { id: 'verification', label: 'Verification' }, { id: 'directory', label: 'Hospital directory' }]} />
       <Section id="benefits">
         <SectionTitle script="Why join" title="Built for hospital teams" />
         <div className="grid gap-6 md:grid-cols-3">
@@ -46,6 +47,13 @@ export default function ForHospitals() {
             <p className="mt-1 flex items-center gap-2 text-brand-100"><FileText className="size-5" /> Keep your licence number and a clear scan handy.</p>
           </div>
           <PillLink to="/sign-up" tone="white" className="shrink-0">Register your hospital</PillLink>
+        </div>
+      </Section>
+
+      <Section id="directory">
+        <SectionTitle script="Browse the network" title="Hospital directory" text="Find verified hospitals and blood banks near you." />
+        <div className="mx-auto max-w-6xl">
+          <Hospitals />
         </div>
       </Section>
     </>

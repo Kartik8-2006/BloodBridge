@@ -89,6 +89,7 @@ export default function App() {
         <Route path="/donate" element={<Donate />} />
         <Route path="/get-blood" element={<GetBlood />} />
         <Route path="/request-blood" element={<Navigate to="/get-blood" replace />} />
+        <Route path="/camps" element={<Navigate to="/donate#camps" replace />} />
         <Route path="/for-hospitals" element={<ForHospitals />} />
         <Route path="/how-it-works" element={<HowItWorks />} />
         <Route path="/resources" element={<Resources />} />
@@ -97,7 +98,6 @@ export default function App() {
           <Route path="/hospitals/:id" element={<HospitalDetail />} />
           <Route path="/verify" element={<Verify />} />
           <Route path="/verify/:no" element={<Verify />} />
-          <Route path="/camps" element={<Camps />} />
         </Route>
       </Route>
 

@@ -10,8 +10,8 @@ interface NavEntry { label: string; to?: string; items?: Item[] }
 
 export const NAV: NavEntry[] = [
   { label: 'Find Blood', to: '/get-blood', items: [{ to: '/hospitals', label: 'Search hospitals' }, { to: '/get-blood', label: 'How to request blood' }, { to: '/get-blood#compatibility', label: 'Blood compatibility' }] },
-  { label: 'Donate', to: '/donate', items: [{ to: '/donate', label: 'Become a donor' }, { to: '/camps', label: 'Donation camps' }, { to: '/donate#eligibility', label: 'Eligibility' }, { to: '/donate#process', label: 'Donation process' }] },
-  { label: 'For Hospitals', to: '/for-hospitals', items: [{ to: '/for-hospitals', label: 'Join the network' }, { to: '/for-hospitals#verification', label: 'Verification' }, { to: '/hospitals', label: 'Hospital directory' }] },
+  { label: 'Donate', to: '/donate', items: [{ to: '/donate', label: 'Become a donor' }, { to: '/donate#camps', label: 'Donation camps' }, { to: '/donate#eligibility', label: 'Eligibility' }, { to: '/donate#process', label: 'Donation process' }] },
+  { label: 'For Hospitals', to: '/for-hospitals', items: [{ to: '/for-hospitals', label: 'Join the network' }, { to: '/for-hospitals#verification', label: 'Verification' }, { to: '/for-hospitals#directory', label: 'Hospital directory' }] },
   { label: 'How It Works', to: '/how-it-works' },
   { label: 'Resources', to: '/resources', items: [{ to: '/resources', label: 'Resource hub' }, { to: '/get-blood#compatibility', label: 'Compatibility chart' }, { to: '/how-it-works#faq', label: 'FAQs' }, { to: '/verify', label: 'Verify a certificate' }] },
   { label: 'About', to: '/about', items: [{ to: '/about', label: 'Mission and vision' }, { to: '/about#safety', label: 'Safety and trust' }, { to: '/about#contact', label: 'Contact' }] },
@@ -38,7 +38,7 @@ const SEARCH_SUGGESTIONS = [
   { label: 'Request blood', keywords: 'request emergency patient need blood', to: '/get-blood' },
   { label: 'Become a blood donor', keywords: 'donate donation donor eligibility', to: '/donate' },
   { label: 'Blood compatibility chart', keywords: 'group compatibility a b o ab match', to: '/get-blood#compatibility' },
-  { label: 'Donation camps', keywords: 'camp event drive', to: '/camps' },
+  { label: 'Donation camps', keywords: 'camp event drive', to: '/donate#camps' },
   { label: 'Verify a donation certificate', keywords: 'verify certificate proof', to: '/verify' },
 ];
 
