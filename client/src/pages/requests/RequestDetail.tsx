@@ -90,7 +90,7 @@ export default function RequestDetail() {
       {notice && <div role="status" className="mb-6 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">{notice}</div>}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="space-y-6">
+        <div className="flex flex-col gap-6">
           <Card>
             <div className="flex items-start gap-5">
               <BloodChip group={r.bloodGroup} size="lg" />
@@ -125,7 +125,7 @@ export default function RequestDetail() {
           {isDesk && (open || deskResult) && <DeskVerify requestId={r.id} open={open} done={deskResult} setDone={setDeskResult} />}
 
           {manage && (
-            <Card>
+            <Card className="flex-1">
               <CardTitle>Donors on the way</CardTitle>
               {r.donors.length === 0 ? (
                 <p className="text-sm text-ink-500">No donor has accepted yet. {r.invited} {r.invited === 1 ? 'is' : 'are'} still deciding.</p>
@@ -149,11 +149,11 @@ export default function RequestDetail() {
         </div>
 
         {manage && (
-          <div className="space-y-5">
-            <StatCard icon={Radar} label="Donors alerted" value={r.matchedCount} hint={`Within ${r.radiusKm} km of the hospital`} tone="brand" />
-            <StatCard icon={CheckCircle2} label="On the way" value={r.accepted} hint={`${r.declined} declined`} tone="good" />
+          <div className="flex flex-col gap-5">
+            <StatCard className="flex flex-1 flex-col justify-center" icon={Radar} label="Donors alerted" value={r.matchedCount} hint={`Within ${r.radiusKm} km of the hospital`} tone="brand" />
+            <StatCard className="flex flex-1 flex-col justify-center" icon={CheckCircle2} label="On the way" value={r.accepted} hint={`${r.declined} declined`} tone="good" />
             {open && r.viewer !== 'ADMIN' && (
-              <Card className="p-6">
+              <Card className="flex flex-1 flex-col justify-center p-6">
                 <p className="font-bold text-ink-900">Not enough responses?</p>
                 <p className="mt-1 text-sm text-ink-600">Widen the search area by 50% to alert more eligible donors.</p>
                 <Button className="mt-4 w-full" variant="outline" loading={widen.isPending} onClick={() => widen.mutate()}>Widen search</Button>

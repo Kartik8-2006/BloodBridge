@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card } from '../ui/Misc';
 
@@ -16,13 +17,14 @@ interface Props {
   stacked?: boolean;
   emptyText: string;
   height?: number;
+  className?: string;
 }
 
 /** One chart component for every dashboard: real rows in, honest empty state when they are all zero. */
-export function BarsCard({ title, subtitle, data, xKey, series, stacked, emptyText, height = 260 }: Props) {
+export function BarsCard({ title, subtitle, data, xKey, series, stacked, emptyText, height = 260, className }: Props) {
   const total = data.reduce((sum, row) => sum + series.reduce((s, k) => s + Number(row[k.key] ?? 0), 0), 0);
   return (
-    <Card className="p-6 sm:p-7">
+    <Card className={clsx('p-6 sm:p-7', className)}>
       <div className="mb-5">
         <h2 className="text-xl font-bold text-ink-900">{title}</h2>
         {subtitle && <p className="mt-0.5 text-sm text-ink-500">{subtitle}</p>}

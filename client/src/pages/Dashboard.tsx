@@ -35,7 +35,7 @@ function DarkCta({ title, body, children }: { title: string; body: string; child
 
 function RecentCard({ items }: { items: NotificationItem[] }) {
   return (
-    <Card className="flex h-[430px] flex-col p-6 sm:p-7">
+    <Card className="flex h-full min-h-[530px] flex-col p-6 sm:p-7">
       <CardTitle action={<Link to="/app/notifications" className="text-sm font-bold text-brand-700 hover:text-brand-800">View all</Link>}>Recent activity</CardTitle>
       {items.length === 0 ? (
         <p className="flex flex-1 items-center justify-center text-center text-sm text-ink-500">Nothing yet. Updates about your account will show up here.</p>
@@ -201,13 +201,13 @@ function HospitalDashboard({ data, me }: { data: Extract<DashboardData, { role: 
     <>
       <PageHeader title="Hospital Dashboard" subtitle={h.name} right={<StatusBadge status={h.status} />} />
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={ShieldCheck} label="Verification" value={verified ? 'Verified' : h.status === 'PENDING' ? 'In review' : 'Action needed'} hint={verified ? `Since ${formatDate(h.verifiedAt)}` : h.submittedAt ? `Submitted ${formatDate(h.submittedAt)}` : undefined} tone={verified ? 'good' : 'warn'} />
+        <StatCard className="h-full" icon={ShieldCheck} label="Verification" value={verified ? 'Verified' : h.status === 'PENDING' ? 'In review' : 'Action needed'} hint={verified ? `Since ${formatDate(h.verifiedAt)}` : h.submittedAt ? `Submitted ${formatDate(h.submittedAt)}` : undefined} tone={verified ? 'good' : 'warn'} />
         {verified ? (
-          <Link to="/app/requests" className="block"><StatCard icon={ClipboardList} label="Open requests" value={data.requests?.open ?? 0} hint={`${data.requests?.donatedThisMonth ?? 0} donations this month`} tone={data.requests?.open ? 'brand' : 'neutral'} /></Link>
+          <Link to="/app/requests" className="block h-full"><StatCard className="h-full" icon={ClipboardList} label="Open requests" value={data.requests?.open ?? 0} hint={`${data.requests?.donatedThisMonth ?? 0} donations this month`} tone={data.requests?.open ? 'brand' : 'neutral'} /></Link>
         ) : (
-          <StatCard icon={Users} label="Staff accounts" value={h.staffCount ?? 1} hint="People linked to this facility" />
+          <StatCard className="h-full" icon={Users} label="Staff accounts" value={h.staffCount ?? 1} hint="People linked to this facility" />
         )}
-        <StatCard icon={HeartPulse} label="Donors near you" value={verified ? number(data.donorsNearby ?? 0) : '—'} hint={verified ? 'Available within 25 km' : 'Unlocks after verification'} tone="brand" />
+        <StatCard className="h-full" icon={HeartPulse} label="Donors near you" value={verified ? number(data.donorsNearby ?? 0) : '—'} hint={verified ? 'Available within 25 km' : 'Unlocks after verification'} tone="brand" />
         <DarkCta title={verified ? 'Your facility is live' : 'Complete verification'} body={verified ? 'Donors and families can now see you as verified.' : 'Verified hospitals appear first in every search.'}>
           <Link to="/app/my-hospital">
             <Button size="lg" className="w-full" icon={<HospitalIcon className="size-5" />}>Open My Hospital</Button>
@@ -215,9 +215,10 @@ function HospitalDashboard({ data, me }: { data: Extract<DashboardData, { role: 
         </DarkCta>
       </div>
 
-      <div className="mt-8 grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         {verified && data.donorsByGroup ? (
           <BarsCard
+            className="h-full"
             title="Available donors near you"
             subtitle="Registered donors within 25 km, by blood group. Individual identities stay private."
             data={BLOOD_GROUPS.map((g) => ({ group: bloodLabel(g), count: data.donorsByGroup?.find((d) => d.bloodGroup === g)?.count ?? 0 }))}
@@ -226,7 +227,7 @@ function HospitalDashboard({ data, me }: { data: Extract<DashboardData, { role: 
             emptyText="No donors have registered near you yet. Encourage your staff and patients’ families to join."
           />
         ) : (
-          <Card className="p-6 sm:p-7">
+          <Card className="h-full p-6 sm:p-7">
             <CardTitle>Verification progress</CardTitle>
             <ol className="space-y-5">
               <Step done label="Submitted" text={h.submittedAt ? formatDate(h.submittedAt) : 'Waiting for your documents'} />

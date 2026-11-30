@@ -1,9 +1,9 @@
 import { clsx } from 'clsx';
 import type { LucideIcon } from 'lucide-react';
 
-export function StatCard({ icon: Icon, label, value, hint, tone = 'neutral' }: { icon: LucideIcon; label: string; value: string | number; hint?: string; tone?: 'neutral' | 'good' | 'warn' | 'brand' }) {
+export function StatCard({ icon: Icon, label, value, hint, tone = 'neutral', className }: { icon: LucideIcon; label: string; value: string | number; hint?: string; tone?: 'neutral' | 'good' | 'warn' | 'brand'; className?: string }) {
   return (
-    <div className="rounded-[1.75rem] border border-ink-100 bg-white p-6 shadow-card">
+    <div className={clsx('rounded-[1.75rem] border border-ink-100 bg-white p-6 shadow-card', className)}>
       <div className={clsx('mb-5 flex size-12 items-center justify-center rounded-2xl', tone === 'brand' ? 'bg-brand-50 text-brand-700' : 'bg-ink-100 text-ink-700')}>
         <Icon className="size-6" />
       </div>

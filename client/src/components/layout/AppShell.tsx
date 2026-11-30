@@ -94,9 +94,24 @@ function Sidebar({ me, onNavigate }: { me: Me; onNavigate?: () => void }) {
   );
 }
 
+const APP_SEARCH_SUGGESTIONS = [
+  { label: 'Find a hospital or blood bank', keywords: 'hospital blood bank city location', to: '/app/hospitals' },
+  { label: 'Dashboard overview', keywords: 'dashboard home stats overview', to: '/app/dashboard' },
+  { label: 'Request blood / Donor calls', keywords: 'request emergency patient need blood call donors', to: '/app/requests' },
+  { label: 'Donation camps', keywords: 'camp event drive', to: '/app/camps' },
+  { label: 'Manage camps (Hospital)', keywords: 'manage camp schedule', to: '/app/camps/manage' },
+  { label: 'Blood inventory (Hospital)', keywords: 'inventory stock units', to: '/app/inventory' },
+  { label: 'Requests for you (Donor)', keywords: 'inbox donate alert', to: '/app/inbox' },
+  { label: 'My certificates', keywords: 'certificate proof', to: '/app/certificates' },
+  { label: 'Notifications', keywords: 'notifications alerts', to: '/app/notifications' },
+  { label: 'Profile & settings', keywords: 'profile settings account', to: '/app/profile' },
+];
+
 function Topbar({ me, onMenu }: { me: Me; onMenu: () => void }) {
   const navigate = useNavigate();
   const [q, setQ] = useState('');
+  const [searchActive, setSearchActive] = useState(false);
+  const searchRef = useRef<HTMLDivElement>(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const notificationMenu = useRef<HTMLDivElement>(null);
   const recentNotifications = useQuery({
@@ -107,17 +122,32 @@ function Topbar({ me, onMenu }: { me: Me; onMenu: () => void }) {
   });
   const recent = (recentNotifications.data?.items ?? []).slice(0, 3);
   useEffect(() => {
-    if (!notificationsOpen) return;
-    const dismissOutside = (event: MouseEvent) => { if (notificationMenu.current && !notificationMenu.current.contains(event.target as Node)) setNotificationsOpen(false); };
-    const dismissOnScroll = () => setNotificationsOpen(false);
+    const dismissOutside = (event: MouseEvent) => {
+      if (notificationMenu.current && !notificationMenu.current.contains(event.target as Node)) setNotificationsOpen(false);
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) setSearchActive(false);
+    };
+    const dismissOnScroll = () => {
+      setNotificationsOpen(false);
+      setSearchActive(false);
+    };
     document.addEventListener('mousedown', dismissOutside);
     window.addEventListener('scroll', dismissOnScroll, true);
     return () => { document.removeEventListener('mousedown', dismissOutside); window.removeEventListener('scroll', dismissOnScroll, true); };
-  }, [notificationsOpen]);
+  }, []);
+
+  const query = q.trim().toLowerCase();
+  const suggestions = query
+    ? APP_SEARCH_SUGGESTIONS.filter((item) => `${item.label} ${item.keywords}`.toLowerCase().includes(query)).slice(0, 4)
+    : [];
+
+  const goSearch = (to: string) => {
+    setSearchActive(false);
+    navigate(to);
+  };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    navigate(`/app/hospitals${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`);
+    goSearch(`/app/hospitals${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`);
   };
 
   return (
@@ -129,17 +159,43 @@ function Topbar({ me, onMenu }: { me: Me; onMenu: () => void }) {
         <Logo />
       </Link>
 
-      {me.user.role !== 'HOSPITAL' ? (
-      <form onSubmit={submit} className="relative max-w-md flex-1">
-        <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-ink-500" />
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search hospitals, blood banks, cities…"
-          className="h-11 w-full rounded-2xl border border-ink-200 bg-white pl-11 pr-4 text-sm placeholder:text-ink-400 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-100"
-        />
-      </form>
-      ) : <div className="flex-1" />}
+      <div className="flex flex-1 justify-center">
+        <div ref={searchRef} className="relative w-full max-w-md">
+        <form onSubmit={submit} role="search" className="relative flex items-center">
+          <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-ink-500" />
+          <input
+            aria-label="Search BloodBridge"
+            value={q}
+            onFocus={() => setSearchActive(true)}
+            onChange={(e) => { setQ(e.target.value); setSearchActive(true); }}
+            placeholder="Search BloodBridge..."
+            className="h-11 w-full rounded-2xl border border-ink-200 bg-white pl-11 pr-10 text-sm placeholder:text-ink-400 focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-100"
+          />
+          {q && (
+            <button
+              type="button"
+              onClick={() => { setQ(''); setSearchActive(false); }}
+              aria-label="Clear search"
+              className="absolute right-2.5 grid size-7 cursor-pointer place-items-center rounded-full text-ink-400 transition hover:bg-ink-100 hover:text-brand-700"
+            >
+              <X className="size-4" />
+            </button>
+          )}
+        </form>
+        <div className={clsx('absolute left-0 right-0 top-[calc(100%+0.5rem)] z-50 overflow-hidden rounded-2xl border border-ink-200 bg-white p-2 shadow-xl', query && searchActive && 'phone-pop', (!query || !searchActive) && 'hidden')}>
+          <p className="px-3 pb-2 pt-1 text-[11px] font-extrabold uppercase tracking-wider text-ink-400">Suggestions</p>
+          {suggestions.length ? suggestions.map((item) => (
+            <button key={item.label} type="button" onClick={() => goSearch(item.to)} className="block w-full cursor-pointer rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-ink-700 transition hover:bg-brand-50 hover:text-brand-700">
+              {item.label}
+            </button>
+          )) : (
+            <button type="button" onClick={() => goSearch(`/app/hospitals?q=${encodeURIComponent(q.trim())}`)} className="block w-full cursor-pointer rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-brand-700 hover:bg-brand-50">
+              Search hospitals for “{q.trim()}”
+            </button>
+          )}
+        </div>
+        </div>
+      </div>
 
       <div className="ml-auto flex items-center gap-2 sm:gap-4">
         <Link to="/app/dashboard" className="hidden rounded-xl px-2 py-1 text-sm font-semibold text-ink-600 hover:text-brand-700 md:block">
