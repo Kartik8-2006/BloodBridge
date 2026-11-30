@@ -1,4 +1,4 @@
-# BloodBridge — Phase 5
+# BloodBridge 
 
 Blood-donation network for donors, requesters, hospitals and admins.
 Phase 1 = foundation: sign-in and roles, profiles, a **real hospital directory (OpenStreetMap)**, hospital claim + admin verification, role dashboards, notifications, settings.
