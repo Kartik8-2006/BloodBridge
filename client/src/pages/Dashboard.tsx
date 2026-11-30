@@ -35,7 +35,7 @@ function DarkCta({ title, body, children }: { title: string; body: string; child
 
 function RecentCard({ items }: { items: NotificationItem[] }) {
   return (
-    <Card className="flex h-[430px] flex-col p-6 sm:p-7">
+    <Card className="flex h-[530px] flex-col p-6 sm:p-7">
       <CardTitle action={<Link to="/app/notifications" className="text-sm font-bold text-brand-700 hover:text-brand-800">View all</Link>}>Recent activity</CardTitle>
       {items.length === 0 ? (
         <p className="flex flex-1 items-center justify-center text-center text-sm text-ink-500">Nothing yet. Updates about your account will show up here.</p>
@@ -203,7 +203,7 @@ function HospitalDashboard({ data, me }: { data: Extract<DashboardData, { role: 
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         <StatCard icon={ShieldCheck} label="Verification" value={verified ? 'Verified' : h.status === 'PENDING' ? 'In review' : 'Action needed'} hint={verified ? `Since ${formatDate(h.verifiedAt)}` : h.submittedAt ? `Submitted ${formatDate(h.submittedAt)}` : undefined} tone={verified ? 'good' : 'warn'} />
         {verified ? (
-          <Link to="/app/requests" className="block"><StatCard icon={ClipboardList} label="Open requests" value={data.requests?.open ?? 0} hint={`${data.requests?.donatedThisMonth ?? 0} donations this month`} tone={data.requests?.open ? 'brand' : 'neutral'} /></Link>
+          <Link to="/app/requests" className="block h-full"><StatCard className="h-full" icon={ClipboardList} label="Open requests" value={data.requests?.open ?? 0} hint={`${data.requests?.donatedThisMonth ?? 0} donations this month`} tone={data.requests?.open ? 'brand' : 'neutral'} /></Link>
         ) : (
           <StatCard icon={Users} label="Staff accounts" value={h.staffCount ?? 1} hint="People linked to this facility" />
         )}
