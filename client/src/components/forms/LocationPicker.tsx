@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Crosshair, Loader2, MapPin, Search } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDebounce } from '../../hooks/useDebounce';
 import { useGeolocation } from '../../hooks/useGeolocation';
 import { api, qs } from '../../lib/api';
@@ -22,6 +22,10 @@ export function LocationPicker({ value, onChange, error, label = 'City or area' 
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (value?.city) setText(value.city);
+  }, [value?.city]);
+
   const search = useQuery({
     queryKey: ['geo-search', debounced],
     queryFn: () => api.get<{ places: Place[] }>(`/geo/search${qs({ q: debounced })}`),
@@ -30,7 +34,7 @@ export function LocationPicker({ value, onChange, error, label = 'City or area' 
   });
 
   const pick = (p: Place) => {
-    const city = p.city ?? p.label.split(',')[0]!.trim();
+    const city = p.label.split(',')[0]?.trim() || p.city || 'Selected location';
     onChange({ city, lat: p.lat, lng: p.lng });
     setText(city);
     setOpen(false);
@@ -38,16 +42,17 @@ export function LocationPicker({ value, onChange, error, label = 'City or area' 
 
   const useMyLocation = async () => {
     setGeoError(null);
+    setOpen(false);
     setLocating(true);
     const c = await geo.locate();
     if (!c) {
-      setGeoError('Location permission was blocked. Search for your city instead.');
+      setGeoError('Could not get your current location. Check location permission or search for your city.');
       setLocating(false);
       return;
     }
     try {
       const { place } = await api.get<{ place: Place | null }>(`/geo/reverse${qs({ lat: c.latitude, lng: c.longitude })}`);
-      const city = place?.city ?? 'My location';
+      const city = place?.label.split(',')[0]?.trim() || place?.city || 'My location';
       onChange({ city, lat: c.latitude, lng: c.longitude });
       setText(city);
     } catch {
@@ -67,6 +72,12 @@ export function LocationPicker({ value, onChange, error, label = 'City or area' 
             setText(e.target.value);
             setOpen(true);
           }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && open && search.data?.places?.[0]) {
+              e.preventDefault();
+              pick(search.data.places[0]);
+            }
+          }}
           onFocus={() => setOpen(true)}
           placeholder="Search your city, for example Amritsar"
           icon={<Search className="size-4" />}
@@ -75,8 +86,9 @@ export function LocationPicker({ value, onChange, error, label = 'City or area' 
       </Field>
       <button
         type="button"
+        disabled={locating}
         onClick={useMyLocation}
-        className="mt-2 inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-800"
+        className="mt-2 inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-brand-700 hover:text-brand-800 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {locating ? <Loader2 className="size-4 animate-spin" /> : <Crosshair className="size-4" />} Use my current location
       </button>
@@ -88,7 +100,12 @@ export function LocationPicker({ value, onChange, error, label = 'City or area' 
               <Loader2 className="size-4 animate-spin" /> Searching…
             </li>
           )}
-          {search.isError && <li className="px-3 py-2.5 text-sm text-brand-700">Search is unavailable right now. Try again in a moment.</li>}
+          {search.isError && (
+            <li className="flex items-center justify-between gap-2 px-3 py-2.5 text-sm text-brand-700">
+              <span>Search is unavailable right now.</span>
+              <button type="button" onClick={() => search.refetch()} className="cursor-pointer font-bold underline">Retry</button>
+            </li>
+          )}
           {search.data?.places.length === 0 && <li className="px-3 py-2.5 text-sm text-ink-500">No places found. Try a nearby city.</li>}
           {search.data?.places.map((p) => (
             <li key={`${p.lat},${p.lng}`}>

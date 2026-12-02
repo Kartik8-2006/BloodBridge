@@ -17,22 +17,51 @@ export function useGeolocation() {
     }
     setLoading(true);
     setError(null);
-    return new Promise((resolve) => {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const c = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
-          setCoords(c);
-          setLoading(false);
-          resolve(c);
-        },
-        (err) => {
-          setError(err.code === err.PERMISSION_DENIED ? 'Location permission was denied.' : 'Could not get your location.');
-          setLoading(false);
-          resolve(null);
-        },
-        { enableHighAccuracy: false, timeout: 10_000, maximumAge: 5 * 60_000 },
-      );
-    });
+
+    const getPos = (highAccuracy: boolean, timeout: number) =>
+      new Promise<Coords>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+          reject,
+          { enableHighAccuracy: highAccuracy, timeout, maximumAge: 300_000 },
+        );
+      });
+
+    const ipFallback = async (): Promise<Coords | null> => {
+      try {
+        const res = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en', { signal: AbortSignal.timeout(6_000) });
+        if (!res.ok) return null;
+        const data = (await res.json()) as { latitude?: number; longitude?: number };
+        if (typeof data.latitude === 'number' && typeof data.longitude === 'number') {
+          return { latitude: data.latitude, longitude: data.longitude };
+        }
+      } catch {
+        // Ignore IP fallback errors.
+      }
+      return null;
+    };
+
+    return getPos(false, 6_000)
+      .catch((err: GeolocationPositionError) => {
+        if (err.code === err.PERMISSION_DENIED) throw err;
+        return getPos(true, 8_000);
+      })
+      .catch(async (err: GeolocationPositionError) => {
+        if (err.code === err.PERMISSION_DENIED) throw err;
+        const approx = await ipFallback();
+        if (approx) return approx;
+        throw err;
+      })
+      .then((c) => {
+        setCoords(c);
+        setLoading(false);
+        return c;
+      })
+      .catch((err: GeolocationPositionError) => {
+        setError(err.code === err.PERMISSION_DENIED ? 'Location permission was denied.' : 'Could not get your location.');
+        setLoading(false);
+        return null;
+      });
   }, []);
 
   const clear = useCallback(() => {

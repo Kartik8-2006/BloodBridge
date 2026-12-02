@@ -147,7 +147,7 @@ export function createOverpassClient(opts: OverpassOptions): OverpassClient {
                 'Content-Type': 'application/x-www-form-urlencoded',
               },
               body,
-              signal: AbortSignal.timeout(opts.timeoutMs ?? 45_000),
+              signal: AbortSignal.timeout(opts.timeoutMs ?? 15_000),
             });
             if (!res.ok) {
               const err = new Error(`Overpass responded ${res.status}`);

@@ -24,7 +24,7 @@ export const envSchema = z.object({
   OSM_CONTACT_EMAIL: z.string().default(''),
   OVERPASS_URLS: z
     .string()
-    .default('https://overpass-api.de/api/interpreter,https://overpass.private.coffee/api/interpreter,https://overpass.kumi.systems/api/interpreter')
+    .default('https://overpass-api.de/api/interpreter,https://overpass.private.coffee/api/interpreter,https://overpass.kumi.systems/api/interpreter,https://overpass.osm.ch/api/interpreter')
     .transform((s) => s.split(',').map((x) => x.trim()).filter(Boolean)),
   NOMINATIM_URL: z.string().default('https://nominatim.openstreetmap.org'),
   /** ISO country codes the city search is limited to. Empty means worldwide. */
