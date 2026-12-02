@@ -52,15 +52,35 @@ export function LocationPicker({ value, onChange, error, label = 'City or area' 
     }
     try {
       const { place } = await api.get<{ place: Place | null }>(`/geo/reverse${qs({ lat: c.latitude, lng: c.longitude })}`);
-      const city = place?.label.split(',')[0]?.trim() || place?.city || 'My location';
-      onChange({ city, lat: c.latitude, lng: c.longitude });
-      setText(city);
+      const city = place?.city || place?.label.split(',')[0]?.trim() || '';
+      if (city) {
+        onChange({ city, lat: c.latitude, lng: c.longitude });
+        setText(city);
+        setLocating(false);
+        return;
+      }
     } catch {
-      onChange({ city: 'My location', lat: c.latitude, lng: c.longitude });
-      setText('My location');
-    } finally {
-      setLocating(false);
+      // Fall through to client-side reverse geocode fallback.
     }
+    try {
+      const fb = await fetch(
+        `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${c.latitude}&longitude=${c.longitude}&localityLanguage=en`,
+        { signal: AbortSignal.timeout(6_000) },
+      );
+      if (fb.ok) {
+        const data = (await fb.json()) as { city?: string; locality?: string; principalSubdivision?: string };
+        const city = data.city || data.locality || data.principalSubdivision || 'My location';
+        onChange({ city, lat: c.latitude, lng: c.longitude });
+        setText(city);
+        setLocating(false);
+        return;
+      }
+    } catch {
+      // Ignore fallback error and use generic label.
+    }
+    onChange({ city: 'My location', lat: c.latitude, lng: c.longitude });
+    setText('My location');
+    setLocating(false);
   };
 
   return (
