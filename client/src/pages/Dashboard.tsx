@@ -33,9 +33,9 @@ function DarkCta({ title, body, children }: { title: string; body: string; child
   );
 }
 
-function RecentCard({ items }: { items: NotificationItem[] }) {
+function RecentCard({ items, className }: { items: NotificationItem[]; className?: string }) {
   return (
-    <Card className="flex h-full min-h-[530px] flex-col p-6 sm:p-7">
+    <Card className={`flex h-[430px] flex-col p-6 sm:p-7 ${className ?? ''}`}>
       <CardTitle action={<Link to="/app/notifications" className="text-sm font-bold text-brand-700 hover:text-brand-800">View all</Link>}>Recent activity</CardTitle>
       {items.length === 0 ? (
         <p className="flex flex-1 items-center justify-center text-center text-sm text-ink-500">Nothing yet. Updates about your account will show up here.</p>
@@ -57,9 +57,10 @@ function RecentCard({ items }: { items: NotificationItem[] }) {
   );
 }
 
-function NetworkChart({ network, subtitle }: { network: Network; subtitle: string }) {
+function NetworkChart({ network, subtitle, className }: { network: Network; subtitle: string; className?: string }) {
   return (
     <BarsCard
+      className={className}
       title="Hospitals and blood banks near you"
       subtitle={subtitle}
       data={network.bands}
@@ -146,9 +147,9 @@ function DonorDashboard({ data, me }: { data: Extract<DashboardData, { role: 'DO
         </div>
       )}
 
-      <div className="mt-8 grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <NetworkChart network={network} subtitle="Count by distance from your saved location" />
-        <RecentCard items={data.recent} />
+      <div className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <NetworkChart className="h-full" network={network} subtitle="Count by distance from your saved location" />
+        <RecentCard className="xl:h-0 xl:min-h-full" items={data.recent} />
       </div>
       <NearestList network={network} title="Nearest hospitals and blood banks" />
     </>
@@ -171,9 +172,9 @@ function RequesterDashboard({ data, me }: { data: Extract<DashboardData, { role:
           </div>
         </DarkCta>
       </div>
-      <div className="mt-8 grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <NetworkChart network={network} subtitle="Count by distance from your saved location" />
-        <RecentCard items={data.recent} />
+      <div className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <NetworkChart className="h-full" network={network} subtitle="Count by distance from your saved location" />
+        <RecentCard className="xl:h-0 xl:min-h-full" items={data.recent} />
       </div>
       <NearestList network={network} title="Closest to the patient" />
     </>
@@ -236,7 +237,7 @@ function HospitalDashboard({ data, me }: { data: Extract<DashboardData, { role: 
             </ol>
           </Card>
         )}
-        <RecentCard items={data.recent} />
+        <RecentCard className="xl:h-0 xl:min-h-full" items={data.recent} />
       </div>
     </>
   );
@@ -285,8 +286,9 @@ function AdminDashboard({ me }: { me: Me }) {
         <StatCard icon={Award} label="Donations confirmed" value={number(o.requests.donations)} hint="Verified at hospital desks" />
       </div>
 
-      <div className="mt-8 grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <BarsCard
+          className="h-full"
           title="New sign-ups"
           subtitle="Last six months, by role"
           data={o.signups.map((s) => ({ ...s, label: monthLabel(s.month) }))}
@@ -299,12 +301,12 @@ function AdminDashboard({ me }: { me: Me }) {
           stacked
           emptyText="No sign-ups in the last six months."
         />
-        <Card className="p-6 sm:p-7">
+        <Card className="flex h-[430px] flex-col p-6 sm:p-7 xl:h-0 xl:min-h-full">
           <CardTitle action={<Link to="/app/verifications" className="text-sm font-bold text-brand-700 hover:text-brand-800">Open queue</Link>}>Waiting for review</CardTitle>
           {o.pendingQueue.length === 0 ? (
-            <p className="py-6 text-center text-sm text-ink-500">Nothing is waiting. New submissions appear here.</p>
+            <p className="flex flex-1 items-center justify-center py-6 text-center text-sm text-ink-500">Nothing is waiting. New submissions appear here.</p>
           ) : (
-            <ul className="divide-y divide-ink-100">
+            <ul className="min-h-0 flex-1 divide-y divide-ink-100 overflow-y-auto pr-2">
               {o.pendingQueue.map((p) => (
                 <li key={p.id} className="py-3 first:pt-0 last:pb-0">
                   <p className="font-bold text-ink-900">{p.name}</p>
