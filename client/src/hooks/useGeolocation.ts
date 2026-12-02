@@ -17,22 +17,31 @@ export function useGeolocation() {
     }
     setLoading(true);
     setError(null);
-    return new Promise((resolve) => {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const c = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
-          setCoords(c);
-          setLoading(false);
-          resolve(c);
-        },
-        (err) => {
-          setError(err.code === err.PERMISSION_DENIED ? 'Location permission was denied.' : 'Could not get your location.');
-          setLoading(false);
-          resolve(null);
-        },
-        { enableHighAccuracy: false, timeout: 10_000, maximumAge: 5 * 60_000 },
-      );
-    });
+
+    const getPos = (highAccuracy: boolean, timeout: number) =>
+      new Promise<Coords>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+          reject,
+          { enableHighAccuracy: highAccuracy, timeout, maximumAge: 0 },
+        );
+      });
+
+    return getPos(true, 12_000)
+      .catch((err: GeolocationPositionError) => {
+        if (err.code === err.PERMISSION_DENIED) throw err;
+        return getPos(false, 8_000);
+      })
+      .then((c) => {
+        setCoords(c);
+        setLoading(false);
+        return c;
+      })
+      .catch((err: GeolocationPositionError) => {
+        setError(err.code === err.PERMISSION_DENIED ? 'Location permission was denied.' : 'Could not get your location.');
+        setLoading(false);
+        return null;
+      });
   }, []);
 
   const clear = useCallback(() => {
