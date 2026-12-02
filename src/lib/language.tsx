@@ -67,6 +67,7 @@ const translations: Record<Exclude<Language, 'en'>, Record<string, string>> = {
     'Stay Up To Date': 'अपडेट रहें',
     'Camp announcements and shortage alerts in your city. No spam, and you can leave any time.': 'आपके शहर में शिविरों और खून की कमी की सूचनाएं। कोई अनचाहा संदेश नहीं; आप कभी भी सदस्यता छोड़ सकते हैं।',
     'Contact us': 'हमसे संपर्क करें',
+    'Find Blood': 'खून खोजें',
     'Find blood': 'खून खोजें',
     'Give blood': 'रक्तदान करें',
     'Hospitals': 'अस्पताल',
