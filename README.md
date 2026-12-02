@@ -27,7 +27,7 @@ npm run build
 - Compatible donor matching, blood requests, hospital confirmation codes, and verifiable certificates.
 - Hospital verification, inventory, donation camps, notifications, and analytics.
 - Optional Gemini assistance and Razorpay billing.
-- English, Hindi, Punjabi, Telugu, and Tamil language selection. New homepage copy currently falls back to English where a translation is unavailable.
+- English, Hindi, Punjabi, Telugu, and Tamil language selection, including translated public homepage content.
 
 ## Deployment
 
