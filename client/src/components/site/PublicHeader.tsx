@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { clsx } from 'clsx';
 import { Logo } from '../ui/Misc';
+import { ThemeToggle } from '../ui/ThemeToggle';
 
 interface Item { to: string; label: string }
 interface NavEntry { label: string; to?: string; items?: Item[] }
@@ -116,18 +117,22 @@ export function PublicHeader() {
         <div className="hidden flex-1 justify-center lg:flex"><SmartSearchBox /></div>
 
         <div className="hidden items-center gap-3 lg:flex">
+          <ThemeToggle />
           <ClerkLoading><Link to="/sign-in" className="mr-1 text-sm font-bold text-ink-700 transition hover:text-brand-700">Sign in</Link></ClerkLoading>
           <SignedOut><Link to="/sign-in" className="mr-1 text-sm font-bold text-ink-700 transition hover:text-brand-700">Sign in</Link></SignedOut>
           <Actions />
         </div>
 
-        <SignedIn>
-          <Link to="/app/dashboard" className="rounded-full bg-brand-600 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-glow transition hover:bg-brand-700 lg:hidden">Dashboard</Link>
-        </SignedIn>
+        <div className="flex items-center gap-2 lg:hidden">
+          <ThemeToggle />
+          <SignedIn>
+            <Link to="/app/dashboard" className="rounded-full bg-brand-600 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-glow transition hover:bg-brand-700">Dashboard</Link>
+          </SignedIn>
 
-        <button type="button" onClick={() => setDrawer((d) => !d)} aria-expanded={drawer} aria-label="Menu" className="cursor-pointer rounded-xl p-2.5 text-ink-800 hover:bg-ink-100 lg:hidden">
-          {drawer ? <X className="size-6" /> : <Menu className="size-6" />}
-        </button>
+          <button type="button" onClick={() => setDrawer((d) => !d)} aria-expanded={drawer} aria-label="Menu" className="cursor-pointer rounded-xl p-2.5 text-ink-800 hover:bg-ink-100">
+            {drawer ? <X className="size-6" /> : <Menu className="size-6" />}
+          </button>
+        </div>
       </div>
       </div>
 

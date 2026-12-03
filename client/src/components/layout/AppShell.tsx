@@ -11,6 +11,7 @@ import { bloodLabel } from '../../lib/blood';
 import { NAV } from '../../lib/nav';
 import type { Me } from '../../lib/types';
 import { Logo, PageLoader } from '../ui/Misc';
+import { ThemeToggle } from '../ui/ThemeToggle';
 import { api } from '../../lib/api';
 import { timeAgo } from '../../lib/format';
 import type { NotificationItem } from '../../lib/types';
@@ -204,6 +205,7 @@ function Topbar({ me, onMenu }: { me: Me; onMenu: () => void }) {
         <Link to="/app/profile" className="hidden rounded-xl px-2 py-1 text-sm font-semibold text-ink-600 hover:text-brand-700 md:block">
           Profile
         </Link>
+        <ThemeToggle className="hover:bg-white" />
         <div ref={notificationMenu} className="relative">
           <button type="button" onClick={() => setNotificationsOpen((open) => !open)} aria-expanded={notificationsOpen} aria-label="Show recent notifications" className="relative cursor-pointer rounded-xl p-2 text-ink-700 hover:bg-white">
             <Bell className="size-5" />

@@ -115,3 +115,62 @@ body {
   @starting-style { dialog[open] { opacity: 0; transform: translateY(12px) scale(.96); } }
 }
 dialog::backdrop { backdrop-filter: blur(3px); }
+
+/* Universal Dark Mode — flips clinical neutral tokens while keeping brand accents & text-white crisp. */
+html.dark {
+  --color-ink-50: #0d1117;
+  --color-ink-100: #161b22;
+  --color-ink-200: #262c36;
+  --color-ink-300: #363e4b;
+  --color-ink-400: #7d8796;
+  --color-ink-500: #9aa3b2;
+  --color-ink-600: #b8c0cc;
+  --color-ink-700: #d5dbe3;
+  --color-ink-800: #e7ebf0;
+  --color-ink-900: #f4f6f9;
+
+  --color-brand-50: #2b1417;
+  --color-brand-100: #3d191e;
+  --color-brand-200: #592026;
+
+  --color-plasma-50: #251e0c;
+  --color-plasma-100: #332910;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 24px -12px rgb(0 0 0 / 0.55);
+}
+
+html.dark .bg-white {
+  background-color: #161b22;
+}
+html.dark .bg-white\/95 {
+  background-color: rgb(22 27 34 / 0.95);
+}
+html.dark .bg-white\/90 {
+  background-color: rgb(22 27 34 / 0.9);
+}
+html.dark .hover\:bg-white:hover {
+  background-color: #1f2630;
+}
+html.dark .border-white {
+  border-color: #262c36;
+}
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color: var(--color-ink-900);
+}
+html.dark .leaflet-tile-pane {
+  filter: brightness(0.82) invert(1) contrast(0.92) hue-rotate(180deg) saturate(0.8);
+}
+html.dark .leaflet-popup-content-wrapper,
+html.dark .leaflet-popup-tip {
+  background-color: #161b22;
+  color: #f4f6f9;
+}
+@media print {
+  html.dark body,
+  html.dark .bg-white {
+    background: #fff !important;
+    color: #181c22 !important;
+  }
+}
