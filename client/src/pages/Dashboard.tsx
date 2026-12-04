@@ -21,12 +21,12 @@ const firstName = (name: string) => {
   return first ?? parts[0] ?? name;
 };
 
-function DarkCta({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
+function DarkCta({ title, body, children }: { title: string; body?: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col justify-between rounded-[1.75rem] bg-ink-800 p-7 text-white shadow-card">
+    <div className="flex h-full flex-col justify-between rounded-[1.75rem] bg-ink-800 p-7 text-white shadow-card">
       <div>
         <h2 className="text-2xl font-extrabold leading-tight">{title}</h2>
-        <p className="mt-3 text-ink-300">{body}</p>
+        {body && <p className="mt-3 text-ink-300">{body}</p>}
       </div>
       <div className="mt-6">{children}</div>
     </div>
@@ -132,9 +132,9 @@ function DonorDashboard({ data, me }: { data: Extract<DashboardData, { role: 'DO
       </div>
 
       <div className="mt-5 grid gap-5 md:grid-cols-3">
-        <Link to="/app/inbox" className="block"><StatCard icon={HeartPulse} label="Requests for you" value={data.activity.invitations} hint={data.activity.accepted ? `${data.activity.accepted} accepted, waiting at hospital` : data.activity.invitations ? 'Waiting for your reply' : 'Nothing pending'} tone={data.activity.invitations ? 'brand' : 'neutral'} /></Link>
-        <Link to="/app/certificates" className="block"><StatCard icon={Droplets} label="Donations" value={data.activity.donations} hint="Confirmed by hospitals" /></Link>
-        <StatCard icon={Award} label="Lives impacted" value={data.activity.livesImpacted} hint="Up to 3 patients per donation" tone="good" />
+        <Link to="/app/inbox" className="block h-full"><StatCard className="h-full" icon={HeartPulse} label="Requests for you" value={data.activity.invitations} hint={data.activity.accepted ? `${data.activity.accepted} accepted, waiting at hospital` : data.activity.invitations ? 'Waiting for your reply' : 'Nothing pending'} tone={data.activity.invitations ? 'brand' : 'neutral'} /></Link>
+        <Link to="/app/certificates" className="block h-full"><StatCard className="h-full" icon={Droplets} label="Donations" value={data.activity.donations} hint="Confirmed by hospitals" /></Link>
+        <StatCard className="h-full" icon={Award} label="Lives impacted" value={data.activity.livesImpacted} hint="Up to 3 patients per donation" tone="good" />
       </div>
 
       {!eligibility.eligible && eligibility.reasons.length > 0 && (
@@ -162,13 +162,13 @@ function RequesterDashboard({ data, me }: { data: Extract<DashboardData, { role:
     <>
       <PageHeader title="Requester Dashboard" subtitle={`${greeting()}, ${firstName(me.user.name)}. Here is what is around ${data.city ?? 'you'}.`} />
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={ShieldCheck} label="Verified nearby" value={network.totals.verified} hint="Within 25 km" tone="brand" />
-        <Link to="/app/requests" className="block"><StatCard icon={ClipboardList} label="Active requests" value={data.requests.active} hint={data.requests.active ? 'Donors are being alerted' : 'None open right now'} tone={data.requests.active ? 'brand' : 'neutral'} /></Link>
-        <StatCard icon={Siren} label="Fulfilled" value={data.requests.fulfilled} hint="Requests completed" tone="good" />
-        <DarkCta title="Need blood for a patient?" body="We alert compatible, eligible donors near a verified hospital within minutes.">
+        <StatCard className="h-full" icon={ShieldCheck} label="Verified nearby" value={network.totals.verified} hint="Within 25 km" tone="brand" />
+        <Link to="/app/requests" className="block h-full"><StatCard className="h-full" icon={ClipboardList} label="Active requests" value={data.requests.active} hint={data.requests.active ? 'Donors are being alerted' : 'None open right now'} tone={data.requests.active ? 'brand' : 'neutral'} /></Link>
+        <StatCard className="h-full" icon={Siren} label="Fulfilled" value={data.requests.fulfilled} hint="Requests completed" tone="good" />
+        <DarkCta title="Need blood for a patient?">
           <div className="space-y-3">
-            <Link to="/app/requests/new"><Button size="lg" className="w-full" icon={<Droplets className="size-5" />}>Request blood</Button></Link>
-            <Link to="/app/hospitals"><Button size="lg" variant="outline" className="w-full" icon={<MapPinned className="size-5" />}>Find hospitals</Button></Link>
+            <Link to="/app/requests/new" className="block"><Button size="lg" className="w-full" icon={<Droplets className="size-5" />}>Request blood</Button></Link>
+            <Link to="/app/hospitals" className="block"><Button size="lg" variant="outline" className="w-full" icon={<MapPinned className="size-5" />}>Find hospitals</Button></Link>
           </div>
         </DarkCta>
       </div>
