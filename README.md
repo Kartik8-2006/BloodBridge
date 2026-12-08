@@ -1,6 +1,6 @@
 # BloodBridge
 
-A blood donation network connecting donors, patients, and verified hospitals. Built with Next.js 15, React 19, TypeScript, Tailwind CSS 4, Prisma 7, Supabase Postgres/Storage, and Clerk.
+A blood donation network connecting donors, patients, and verified hospitals. Built with Next.js 15, React 19, JavaScript, Tailwind CSS 4, Prisma 7, Supabase Postgres/Storage, and Clerk.
 
 ## Run locally
 
@@ -14,10 +14,9 @@ npm run dev
 
 `npm run dev` runs the custom Next.js server with Socket.IO and background reminders. `npm run dev:next` runs standard Next.js, matching Vercel's execution model.
 
-## Check and build
+## Build
 
 ```sh
-npm run typecheck
 npm run build
 ```
 

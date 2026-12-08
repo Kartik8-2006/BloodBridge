@@ -9,7 +9,7 @@
 - Output directory: Next.js default
 - Source: the GitHub repository containing this project
 
-Vercel runs Next.js directly. It does not run `server.ts`. API routes are included in the same deployment as the UI.
+Vercel runs Next.js directly. It does not run `server.js`. API routes are included in the same deployment as the UI.
 
 ## Required environment variables
 

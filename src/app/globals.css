@@ -323,6 +323,178 @@ dialog::backdrop { backdrop-filter: blur(3px); }
 @media (max-width: 440px) { .bb-city-search { flex-direction: column; }.bb-city-field { min-height: 48px; }.bb-banner-art { display: none; }.bb-hero-assurance { font-size: .68rem; gap: 6px; }.bb-hero-actions .bb-button { flex: 1; padding-inline: 12px; font-size: .8rem; }.bb-photo-caption { padding-inline: 16px; }.bb-photo-caption strong { font-size: .75rem; } }
 @media (prefers-reduced-motion: reduce) { .bb-home *, .bb-public-header * { scroll-behavior: auto; transition: none; } }
 
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink-50: #11151a;
+  --color-ink-100: #191e25;
+  --color-ink-200: #2a313a;
+  --color-ink-300: #3d4651;
+  --color-ink-400: #727d8a;
+  --color-ink-500: #9aa4b0;
+  --color-ink-600: #b4bdc7;
+  --color-ink-700: #cbd2da;
+  --color-ink-800: #e0e5ea;
+  --color-ink-900: #f3f5f7;
+  --color-brand-50: #321b21;
+  --color-brand-100: #49232c;
+  --color-brand-200: #68303b;
+  --color-emerald-50: #13251f;
+  --color-emerald-100: #173127;
+  --color-emerald-200: #24583d;
+  --color-emerald-600: #4cc68b;
+  --color-emerald-700: #76dfa9;
+  --color-emerald-800: #9bf0c0;
+  --color-emerald-900: #c1f3d9;
+  --color-amber-50: #2c2414;
+  --color-amber-300: #735a28;
+  --color-amber-700: #f0c77b;
+  --surface-page: #11151a;
+  --surface-raised: #1a2028;
+  --surface-muted: #222a34;
+  --surface-border: #303844;
+  --text-primary: #eff2f6;
+  --text-secondary: #aeb8c5;
+}
+
+html[data-theme="dark"] body {
+  background: var(--surface-page);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .bg-white {
+  background-color: var(--surface-raised);
+}
+
+html[data-theme="dark"] .bg-white\/80 {
+  background-color: rgb(26 32 40 / 0.8);
+}
+
+html[data-theme="dark"] .bg-white\/90,
+html[data-theme="dark"] .bg-white\/95 {
+  background-color: rgb(26 32 40 / 0.95);
+}
+
+html[data-theme="dark"] .border-white {
+  border-color: var(--surface-border);
+}
+
+html[data-theme="dark"] [class~="text-brand-600"],
+html[data-theme="dark"] [class~="text-brand-700"],
+html[data-theme="dark"] [class~="text-brand-800"],
+html[data-theme="dark"] [class~="text-plasma-600"],
+html[data-theme="dark"] [class~="text-plasma-700"] {
+  color: #ff9aa3;
+}
+
+html[data-theme="dark"] .bb-home {
+  background: var(--surface-page);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .bb-hero {
+  background: linear-gradient(110deg, #261a20, #151a21 70%);
+}
+
+html[data-theme="dark"] .bb-hero h1 span,
+html[data-theme="dark"] .bb-home .bb-eyebrow,
+html[data-theme="dark"] .bb-text-link {
+  color: #ff8795;
+}
+
+html[data-theme="dark"] .bb-hero-description,
+html[data-theme="dark"] .bb-hero-assurance,
+html[data-theme="dark"] .bb-section-heading > p,
+html[data-theme="dark"] .bb-how-intro > p:not(.bb-eyebrow),
+html[data-theme="dark"] .bb-steps p,
+html[data-theme="dark"] .bb-data-label,
+html[data-theme="dark"] .bb-stats span,
+html[data-theme="dark"] .bb-hospital-card p,
+html[data-theme="dark"] .bb-network-empty p,
+html[data-theme="dark"] .bb-donor-banner p,
+html[data-theme="dark"] .bb-floating-note small,
+html[data-theme="dark"] .bb-search-heading p,
+html[data-theme="dark"] .bb-card-description {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .bb-search-panel,
+html[data-theme="dark"] .bb-floating-note,
+html[data-theme="dark"] .bb-path-icon,
+html[data-theme="dark"] .bb-step-icon,
+html[data-theme="dark"] .bb-network-empty,
+html[data-theme="dark"] .bb-public-header,
+html[data-theme="dark"] .bb-public-header nav,
+html[data-theme="dark"] .bb-public-header > div.fixed {
+  background: var(--surface-raised);
+  border-color: var(--surface-border);
+}
+
+html[data-theme="dark"] .bb-public-header .bb-smart-search form,
+html[data-theme="dark"] .bb-how-section,
+html[data-theme="dark"] .bb-subscribe,
+html[data-theme="dark"] .bb-app-shell aside > div > div:first-of-type {
+  background: var(--surface-muted);
+  border-color: var(--surface-border);
+}
+
+html[data-theme="dark"] .bb-path-card {
+  background: #261b22;
+  border-color: #493039;
+}
+
+html[data-theme="dark"] .bb-path-patient {
+  background: #19242e;
+  border-color: #2b3b4b;
+}
+
+html[data-theme="dark"] .bb-path-hospital {
+  background: #192821;
+  border-color: #2d4438;
+}
+
+html[data-theme="dark"] .bb-donor-banner {
+  background: #302027;
+}
+
+html[data-theme="dark"] .bb-public-header .bb-smart-search form {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .bb-button-outline {
+  background: var(--surface-raised);
+  border-color: var(--surface-border);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .bb-city-field {
+  background: var(--surface-muted);
+  border-color: var(--surface-border);
+}
+
+html[data-theme="dark"] .bb-city-field input {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .bb-public-header a[class*="border-plasma"] {
+  border-color: var(--surface-border);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .bb-subscribe,
+html[data-theme="dark"] .bb-app-shell aside > div,
+html[data-theme="dark"] .bb-app-shell > header {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .bb-app-shell aside nav a[class*="bg-brand-600"] {
+  background: #49232c;
+  color: #ff9aa3;
+}
+
+html[data-theme="dark"] .bb-app-shell main {
+  background: var(--surface-page);
+}
+
 
 .bb-subscribe form input { border-radius: 9px; border: 1px solid #e1e6eb; box-shadow: none; }
 .bb-subscribe form > div.flex { border: 1px solid #e1e6eb; border-radius: 10px; }
